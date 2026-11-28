@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="theme-color" content="#0f3f22">
+<title>Ganesh Bhandar setup</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../">GB Ganesh Bhandar</a>
+  <h1>The shop database is ready</h1>
+  <p class="lead">You do not need to paste any SQL. The only things left are below.</p>
+</header>
+<main>
+  <article class="card now">
+    <span class="num">1</span>
+    <h2>Tell Supabase the website address</h2>
+    <p class="blurb">Open your Ganesh Bhandar project in Supabase (on your phone or computer). Tap Authentication, then URL Configuration. Put this exact address in <b>Site URL</b> and also add it under <b>Redirect URLs</b>, then Save. Leave “Confirm email” turned on.</p>
+    <div class="urlbox" id="site-url">https://botaimrmaru.github.io/ganesh-bhandar/</div>
+    <button type="button" class="copy" id="copy-url">Copy the address</button>
+  </article>
+  <article class="card">
+    <span class="num">2</span>
+    <h2>Create your account</h2>
+    <ol class="steps">
+      <li>Open the <a href="../#/account">shop Account page</a>.</li>
+      <li>Create a free account with your e-mail, a password, your name and your 10-digit mobile number.</li>
+      <li>Open the e-mail from Supabase and tap the confirm link.</li>
+    </ol>
+    <p class="blurb">The first confirmed account becomes the shop owner automatically. Then you can sign in to the <a href="../admin/">back office</a> with the same e-mail and password.</p>
+  </article>
+</main>
+<p class="foot">No passwords or secret keys are on this page. This page is only for the shop owner.</p>
+<script src="setup.js"></script>
+</body>
+</html>
