@@ -1,0 +1,1297 @@
+{
+ "_readme": "Edit prices here. mrp = printed price, price = your selling price, stock = true/false. Image paths are in img/p/. Save the file and refresh the site.",
+ "currency": "INR",
+ "categories": [
+  {
+   "id": "staples",
+   "name": "Atta, Rice & Sugar",
+   "name_hi": "आटा, चावल और चीनी",
+   "color": "#f4b942",
+   "icon": "img/photo/sacks.webp"
+  },
+  {
+   "id": "dals",
+   "name": "Dals & Pulses",
+   "name_hi": "दालें",
+   "color": "#e9b949",
+   "icon": "img/photo/b-moong.webp"
+  },
+  {
+   "id": "oil",
+   "name": "Oil & Ghee",
+   "name_hi": "तेल और घी",
+   "color": "#f2c230",
+   "icon": "img/photo/oil.webp"
+  },
+  {
+   "id": "spices",
+   "name": "Masala & Spices",
+   "name_hi": "मसाले",
+   "color": "#d94f30",
+   "icon": "img/photo/turmeric.webp"
+  },
+  {
+   "id": "snacks",
+   "name": "Snacks & Biscuits",
+   "name_hi": "नमकीन और बिस्कुट",
+   "color": "#ef7d32",
+   "icon": "img/p/haldiram-bhujia-400.svg"
+  },
+  {
+   "id": "beverages",
+   "name": "Tea, Coffee & Drinks",
+   "name_hi": "चाय, कॉफ़ी और पेय",
+   "color": "#7a4a2a",
+   "icon": "img/p/tata-tea-gold-500.svg"
+  },
+  {
+   "id": "dairy",
+   "name": "Dairy & Bread",
+   "name_hi": "डेयरी और ब्रेड",
+   "color": "#4aa3df",
+   "icon": "img/p/amul-taaza-500.svg"
+  },
+  {
+   "id": "personal",
+   "name": "Personal Care",
+   "name_hi": "पर्सनल केयर",
+   "color": "#b05bd6",
+   "icon": "img/p/colgate-200.svg"
+  },
+  {
+   "id": "household",
+   "name": "Household & Cleaning",
+   "name_hi": "घरेलू सफ़ाई",
+   "color": "#2fa36b",
+   "icon": "img/p/surf-excel-1.svg"
+  },
+  {
+   "id": "pooja",
+   "name": "Pooja Items",
+   "name_hi": "पूजा सामग्री",
+   "color": "#e2572b",
+   "icon": "img/p/agarbatti-cycle.svg"
+  },
+  {
+   "id": "dryfruits",
+   "name": "Dry Fruits",
+   "name_hi": "ड्राई फ्रूट्स",
+   "color": "#b07a3c",
+   "icon": "img/photo/b-cashew.webp"
+  }
+ ],
+ "products": [
+  {
+   "id": "gb-1",
+   "cat": "oil",
+   "name": "Anik Pure Ghee",
+   "name_hi": "अनिक शुद्ध घी",
+   "size": "5 kg Tin",
+   "mrp": 3200,
+   "price": 3200,
+   "stock": true,
+   "tag": "Bulk / Catering",
+   "img": "img/p/gb-1.svg",
+   "moq": "MOQ: 5 Tins",
+   "note": "Also in 500ml / 1L retail packs",
+   "ref": true
+  },
+  {
+   "id": "gb-2",
+   "cat": "oil",
+   "name": "Fortune Refined Oil",
+   "name_hi": "फॉर्च्यून रिफाइंड तेल",
+   "size": "5 L Jar",
+   "mrp": 630,
+   "price": 630,
+   "stock": true,
+   "tag": "Retail & Bulk",
+   "img": "img/photo/b-oil.webp",
+   "moq": "MOQ: 10 Jars",
+   "note": "Also in 1L pouch / bottle",
+   "ref": true
+  },
+  {
+   "id": "gb-3",
+   "cat": "oil",
+   "name": "Mustard Oil",
+   "name_hi": "सरसों का तेल",
+   "size": "1 L Bottle",
+   "mrp": 130,
+   "price": 130,
+   "stock": true,
+   "tag": "Daily Staple",
+   "img": "img/photo/oil.webp",
+   "moq": "MOQ: 20 Bottles",
+   "note": "Single bottle & carton available",
+   "ref": true
+  },
+  {
+   "id": "gb-4",
+   "cat": "dals",
+   "name": "Moong Dal",
+   "name_hi": "मूंग दाल",
+   "size": "1 kg",
+   "mrp": 130,
+   "price": 130,
+   "stock": true,
+   "tag": "Wholesale Rate",
+   "img": "img/photo/b-moong.webp",
+   "moq": "MOQ: 25 kg",
+   "note": "500g / 1kg family packs",
+   "ref": true
+  },
+  {
+   "id": "gb-5",
+   "cat": "dals",
+   "name": "Arhar (Toor) Dal",
+   "name_hi": "अरहर (तूर) दाल",
+   "size": "1 kg",
+   "mrp": 180,
+   "price": 180,
+   "stock": true,
+   "tag": "Wholesale Rate",
+   "img": "img/photo/yellow-dal.webp",
+   "moq": "MOQ: 25 kg",
+   "note": "500g / 1kg family packs",
+   "ref": true
+  },
+  {
+   "id": "gb-6",
+   "cat": "dals",
+   "name": "Masoor Gota",
+   "name_hi": "मसूर गोटा",
+   "size": "1 kg",
+   "mrp": 110,
+   "price": 110,
+   "stock": true,
+   "tag": "Wholesale Rate",
+   "img": "img/p/gb-6.svg",
+   "moq": "MOQ: 10 kg",
+   "note": "500g / 1kg family packs",
+   "ref": true
+  },
+  {
+   "id": "gb-7",
+   "cat": "dals",
+   "name": "Chana Dal",
+   "name_hi": "चना दाल",
+   "size": "1 kg",
+   "mrp": 90,
+   "price": 90,
+   "stock": true,
+   "tag": "Wholesale Rate",
+   "img": "img/photo/yellow-dal.webp",
+   "moq": "MOQ: 25 kg",
+   "note": "500g / 1kg family packs",
+   "ref": true
+  },
+  {
+   "id": "gb-8",
+   "cat": "staples",
+   "name": "Sugar Packet",
+   "name_hi": "चीनी पैकेट",
+   "size": "1 Packet",
+   "mrp": 55,
+   "price": 55,
+   "stock": true,
+   "tag": "Daily Staple",
+   "img": "img/p/gb-8.svg",
+   "moq": "MOQ: 50 Pkts",
+   "note": "1 kg / 5 kg family packs",
+   "ref": true
+  },
+  {
+   "id": "gb-9",
+   "cat": "staples",
+   "name": "Whole Wheat Atta",
+   "name_hi": "गेहूं का आटा",
+   "size": "1 kg",
+   "mrp": 40,
+   "price": 40,
+   "stock": true,
+   "tag": "Retail & Bulk",
+   "img": "img/photo/sacks.webp",
+   "moq": "MOQ: 50 kg",
+   "note": "5 kg / 10 kg home packs",
+   "ref": true
+  },
+  {
+   "id": "gb-10",
+   "cat": "staples",
+   "name": "Maida",
+   "name_hi": "मैदा",
+   "size": "1 kg",
+   "mrp": 40,
+   "price": 40,
+   "stock": true,
+   "tag": "Bakery / Bulk",
+   "img": "img/p/gb-10.svg",
+   "moq": "MOQ: 50 kg",
+   "note": "500g / 1kg packs",
+   "ref": true
+  },
+  {
+   "id": "gb-11",
+   "cat": "staples",
+   "name": "Suji (Semolina)",
+   "name_hi": "सूजी",
+   "size": "1 kg",
+   "mrp": 40,
+   "price": 40,
+   "stock": true,
+   "tag": "Daily Staple",
+   "img": "img/p/gb-11.svg",
+   "moq": "MOQ: 50 kg",
+   "note": "500g / 1kg packs",
+   "ref": true
+  },
+  {
+   "id": "gb-12",
+   "cat": "staples",
+   "name": "Besan (Gram Flour)",
+   "name_hi": "बेसन",
+   "size": "1 kg",
+   "mrp": 100,
+   "price": 100,
+   "stock": true,
+   "tag": "Catering Pick",
+   "img": "img/p/gb-12.svg",
+   "moq": "MOQ: 25 kg",
+   "note": "500g / 1kg packs",
+   "ref": true
+  },
+  {
+   "id": "gb-13",
+   "cat": "spices",
+   "name": "Haldi (Turmeric) Powder",
+   "name_hi": "हल्दी पाउडर",
+   "size": "1 kg",
+   "mrp": 240,
+   "price": 240,
+   "stock": true,
+   "tag": "Pure Spice",
+   "img": "img/photo/b-turmeric.webp",
+   "moq": "MOQ: 5 kg",
+   "note": "100g / 200g / 500g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-14",
+   "cat": "spices",
+   "name": "Dhania (Coriander) Powder",
+   "name_hi": "धनिया पाउडर",
+   "size": "1 kg",
+   "mrp": 300,
+   "price": 300,
+   "stock": true,
+   "tag": "Pure Spice",
+   "img": "img/photo/dhania.webp",
+   "moq": "MOQ: 5 kg",
+   "note": "100g / 200g / 500g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-15",
+   "cat": "spices",
+   "name": "Mirchi (Chilli) Powder",
+   "name_hi": "मिर्च पाउडर",
+   "size": "1 kg",
+   "mrp": 440,
+   "price": 440,
+   "stock": true,
+   "tag": "Pure Spice",
+   "img": "img/photo/b-chilli.webp",
+   "moq": "MOQ: 5 kg",
+   "note": "100g / 200g / 500g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-16",
+   "cat": "spices",
+   "name": "Jeera Gota (Whole Cumin)",
+   "name_hi": "जीरा गोटा",
+   "size": "1 kg",
+   "mrp": 700,
+   "price": 700,
+   "stock": true,
+   "tag": "Whole Spice",
+   "img": "img/photo/b-jeera.webp",
+   "moq": "MOQ: 5 kg",
+   "note": "100g / 250g / 500g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-17",
+   "cat": "spices",
+   "name": "Jeera Powder",
+   "name_hi": "जीरा पाउडर",
+   "size": "1 kg",
+   "mrp": 800,
+   "price": 800,
+   "stock": true,
+   "tag": "Pure Spice",
+   "img": "img/p/gb-17.svg",
+   "moq": "MOQ: 2 kg",
+   "note": "100g / 250g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-18",
+   "cat": "spices",
+   "name": "Elaichi (Green Cardamom)",
+   "name_hi": "इलायची",
+   "size": "1 kg",
+   "mrp": 3000,
+   "price": 3000,
+   "stock": true,
+   "tag": "Premium Spice",
+   "img": "img/photo/b-cardamom.webp",
+   "moq": "MOQ: 1 kg",
+   "note": "50g / 100g / 250g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-19",
+   "cat": "spices",
+   "name": "Posto (Poppy Seeds)",
+   "name_hi": "पोस्तो (खसखस)",
+   "size": "1 kg",
+   "mrp": 1500,
+   "price": 1500,
+   "stock": true,
+   "tag": "Kitchen Pick",
+   "img": "img/p/gb-19.svg",
+   "moq": "MOQ: 2 kg",
+   "note": "100g / 250g packs",
+   "ref": true
+  },
+  {
+   "id": "gb-20",
+   "cat": "dryfruits",
+   "name": "Kaju Gota (Whole Cashew)",
+   "name_hi": "काजू गोटा",
+   "size": "1 kg",
+   "mrp": 1000,
+   "price": 1000,
+   "stock": true,
+   "tag": "Premium Grade",
+   "img": "img/photo/b-cashew.webp",
+   "moq": "MOQ: 10 kg",
+   "note": "250g / 500g / 1kg packs",
+   "ref": true
+  },
+  {
+   "id": "gb-21",
+   "cat": "dryfruits",
+   "name": "Kaju Tukda (Split Cashew)",
+   "name_hi": "काजू टुकड़ा",
+   "size": "1 kg",
+   "mrp": 600,
+   "price": 600,
+   "stock": true,
+   "tag": "Catering / Sweets",
+   "img": "img/photo/cashew.webp",
+   "moq": "MOQ: 10 kg",
+   "note": "250g / 500g / 1kg packs",
+   "ref": true
+  },
+  {
+   "id": "gb-22",
+   "cat": "dryfruits",
+   "name": "Almonds (Badam)",
+   "name_hi": "बादाम",
+   "size": "1 kg",
+   "mrp": 800,
+   "price": 800,
+   "stock": true,
+   "tag": "Premium Grade",
+   "img": "img/photo/b-almond.webp",
+   "moq": "MOQ: 10 kg",
+   "note": "250g / 500g / 1kg packs",
+   "ref": true
+  },
+  {
+   "id": "gb-23",
+   "cat": "dryfruits",
+   "name": "Magaj (Melon Seeds)",
+   "name_hi": "मगज़",
+   "size": "1 kg",
+   "mrp": 800,
+   "price": 800,
+   "stock": true,
+   "tag": "Catering Pick",
+   "img": "img/p/gb-23.svg",
+   "moq": "MOQ: 5 kg",
+   "note": "250g / 500g packs",
+   "ref": true
+  },
+  {
+   "id": "aashirvaad-atta-5",
+   "cat": "staples",
+   "name": "Aashirvaad Shudh Chakki Atta",
+   "name_hi": "आशीर्वाद शुद्ध चक्की आटा",
+   "size": "5 kg",
+   "mrp": 315,
+   "price": 279,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/aashirvaad-atta-5.svg"
+  },
+  {
+   "id": "fortune-atta-10",
+   "cat": "staples",
+   "name": "Fortune Chakki Fresh Atta",
+   "name_hi": "फॉर्च्यून चक्की फ्रेश आटा",
+   "size": "10 kg",
+   "mrp": 560,
+   "price": 489,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/fortune-atta-10.svg"
+  },
+  {
+   "id": "india-gate-basmati-1",
+   "cat": "staples",
+   "name": "India Gate Basmati Rice Classic",
+   "name_hi": "इंडिया गेट बासमती चावल",
+   "size": "1 kg",
+   "mrp": 235,
+   "price": 199,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/india-gate-basmati-1.svg"
+  },
+  {
+   "id": "daawat-rozana-5",
+   "cat": "staples",
+   "name": "Daawat Rozana Super Basmati",
+   "name_hi": "दावत रोज़ाना बासमती",
+   "size": "5 kg",
+   "mrp": 599,
+   "price": 469,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/daawat-rozana-5.svg"
+  },
+  {
+   "id": "loose-sona-masoori-5",
+   "cat": "staples",
+   "name": "Sona Masoori Rice (Loose)",
+   "name_hi": "सोना मसूरी चावल (खुला)",
+   "size": "5 kg",
+   "mrp": 360,
+   "price": 325,
+   "stock": true,
+   "tag": "shop",
+   "img": "img/p/loose-sona-masoori-5.svg"
+  },
+  {
+   "id": "tata-salt-1",
+   "cat": "staples",
+   "name": "Tata Salt Iodised",
+   "name_hi": "टाटा नमक",
+   "size": "1 kg",
+   "mrp": 28,
+   "price": 27,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/tata-salt-1.svg"
+  },
+  {
+   "id": "poha-500",
+   "cat": "staples",
+   "name": "Poha Thick",
+   "name_hi": "पोहा मोटा",
+   "size": "500 g",
+   "mrp": 45,
+   "price": 38,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/poha-500.svg"
+  },
+  {
+   "id": "fortune-soya-1l",
+   "cat": "oil",
+   "name": "Fortune Sunlite Refined Sunflower Oil",
+   "name_hi": "फॉर्च्यून सनफ्लावर तेल",
+   "size": "1 L",
+   "mrp": 185,
+   "price": 155,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/fortune-soya-1l.svg"
+  },
+  {
+   "id": "fortune-mustard-1l",
+   "cat": "oil",
+   "name": "Fortune Kachi Ghani Mustard Oil",
+   "name_hi": "फॉर्च्यून कच्ची घानी सरसों तेल",
+   "size": "1 L",
+   "mrp": 210,
+   "price": 179,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/fortune-mustard-1l.svg"
+  },
+  {
+   "id": "saffola-gold-1l",
+   "cat": "oil",
+   "name": "Saffola Gold Blended Oil",
+   "name_hi": "सफोला गोल्ड तेल",
+   "size": "1 L",
+   "mrp": 225,
+   "price": 189,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/saffola-gold-1l.svg"
+  },
+  {
+   "id": "amul-ghee-1l",
+   "cat": "oil",
+   "name": "Amul Pure Ghee",
+   "name_hi": "अमूल शुद्ध घी",
+   "size": "1 L",
+   "mrp": 690,
+   "price": 640,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/amul-ghee-1l.svg"
+  },
+  {
+   "id": "patanjali-ghee-500",
+   "cat": "oil",
+   "name": "Patanjali Cow Ghee",
+   "name_hi": "पतंजलि गाय का घी",
+   "size": "500 ml",
+   "mrp": 375,
+   "price": 349,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/patanjali-ghee-500.svg"
+  },
+  {
+   "id": "everest-garam-100",
+   "cat": "spices",
+   "name": "Everest Garam Masala",
+   "name_hi": "एवरेस्ट गरम मसाला",
+   "size": "100 g",
+   "mrp": 92,
+   "price": 84,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/everest-garam-100.svg"
+  },
+  {
+   "id": "mdh-chana-100",
+   "cat": "spices",
+   "name": "MDH Chana Masala",
+   "name_hi": "एमडीएच चना मसाला",
+   "size": "100 g",
+   "mrp": 88,
+   "price": 80,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/mdh-chana-100.svg"
+  },
+  {
+   "id": "hing-50",
+   "cat": "spices",
+   "name": "Hing (Asafoetida) Compounded",
+   "name_hi": "हींग",
+   "size": "50 g",
+   "mrp": 95,
+   "price": 86,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/hing-50.svg"
+  },
+  {
+   "id": "haldiram-bhujia-400",
+   "cat": "snacks",
+   "name": "Haldiram's Aloo Bhujia",
+   "name_hi": "हल्दीराम आलू भुजिया",
+   "size": "400 g",
+   "mrp": 120,
+   "price": 105,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/haldiram-bhujia-400.svg"
+  },
+  {
+   "id": "lays-magic-52",
+   "cat": "snacks",
+   "name": "Lay's India's Magic Masala",
+   "name_hi": "लेज़ मैजिक मसाला",
+   "size": "52 g",
+   "mrp": 20,
+   "price": 20,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/lays-magic-52.svg"
+  },
+  {
+   "id": "parle-g-800",
+   "cat": "snacks",
+   "name": "Parle-G Gold Biscuits",
+   "name_hi": "पारले-जी बिस्कुट",
+   "size": "800 g",
+   "mrp": 100,
+   "price": 90,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/parle-g-800.svg"
+  },
+  {
+   "id": "britannia-goodday-200",
+   "cat": "snacks",
+   "name": "Britannia Good Day Cashew",
+   "name_hi": "ब्रिटानिया गुड डे काजू",
+   "size": "200 g",
+   "mrp": 40,
+   "price": 36,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/britannia-goodday-200.svg"
+  },
+  {
+   "id": "maggi-12",
+   "cat": "snacks",
+   "name": "Maggi 2-Minute Masala Noodles (Pack of 12)",
+   "name_hi": "मैगी मसाला नूडल्स (12 पैक)",
+   "size": "840 g",
+   "mrp": 192,
+   "price": 168,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/maggi-12.svg"
+  },
+  {
+   "id": "kurkure-90",
+   "cat": "snacks",
+   "name": "Kurkure Masala Munch",
+   "name_hi": "कुरकुरे मसाला मंच",
+   "size": "90 g",
+   "mrp": 20,
+   "price": 20,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/kurkure-90.svg"
+  },
+  {
+   "id": "tata-tea-gold-500",
+   "cat": "beverages",
+   "name": "Tata Tea Gold",
+   "name_hi": "टाटा टी गोल्ड",
+   "size": "500 g",
+   "mrp": 320,
+   "price": 285,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/tata-tea-gold-500.svg"
+  },
+  {
+   "id": "red-label-500",
+   "cat": "beverages",
+   "name": "Brooke Bond Red Label Tea",
+   "name_hi": "रेड लेबल चाय",
+   "size": "500 g",
+   "mrp": 300,
+   "price": 268,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/red-label-500.svg"
+  },
+  {
+   "id": "bru-instant-100",
+   "cat": "beverages",
+   "name": "Bru Instant Coffee",
+   "name_hi": "ब्रू इंस्टेंट कॉफ़ी",
+   "size": "100 g",
+   "mrp": 320,
+   "price": 289,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/bru-instant-100.svg"
+  },
+  {
+   "id": "bournvita-500",
+   "cat": "beverages",
+   "name": "Cadbury Bournvita",
+   "name_hi": "कैडबरी बॉर्नविटा",
+   "size": "500 g",
+   "mrp": 255,
+   "price": 232,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/bournvita-500.svg"
+  },
+  {
+   "id": "frooti-1l",
+   "cat": "beverages",
+   "name": "Frooti Mango Drink",
+   "name_hi": "फ्रूटी मैंगो ड्रिंक",
+   "size": "1.2 L",
+   "mrp": 70,
+   "price": 65,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/frooti-1l.svg"
+  },
+  {
+   "id": "thums-up-750",
+   "cat": "beverages",
+   "name": "Thums Up",
+   "name_hi": "थम्स अप",
+   "size": "750 ml",
+   "mrp": 45,
+   "price": 40,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/thums-up-750.svg"
+  },
+  {
+   "id": "amul-taaza-500",
+   "cat": "dairy",
+   "name": "Amul Taaza Toned Milk",
+   "name_hi": "अमूल ताज़ा दूध",
+   "size": "500 ml",
+   "mrp": 29,
+   "price": 29,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/amul-taaza-500.svg"
+  },
+  {
+   "id": "amul-butter-100",
+   "cat": "dairy",
+   "name": "Amul Butter",
+   "name_hi": "अमूल मक्खन",
+   "size": "100 g",
+   "mrp": 62,
+   "price": 60,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/amul-butter-100.svg"
+  },
+  {
+   "id": "amul-paneer-200",
+   "cat": "dairy",
+   "name": "Amul Malai Paneer",
+   "name_hi": "अमूल मलाई पनीर",
+   "size": "200 g",
+   "mrp": 95,
+   "price": 90,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/amul-paneer-200.svg"
+  },
+  {
+   "id": "curd-400",
+   "cat": "dairy",
+   "name": "Fresh Dahi (Curd)",
+   "name_hi": "ताज़ा दही",
+   "size": "400 g",
+   "mrp": 45,
+   "price": 40,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/curd-400.svg"
+  },
+  {
+   "id": "bread-400",
+   "cat": "dairy",
+   "name": "Brown Bread",
+   "name_hi": "ब्राउन ब्रेड",
+   "size": "400 g",
+   "mrp": 55,
+   "price": 50,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/bread-400.svg"
+  },
+  {
+   "id": "eggs-6",
+   "cat": "dairy",
+   "name": "Farm Eggs",
+   "name_hi": "अंडे",
+   "size": "6 pcs",
+   "mrp": 54,
+   "price": 48,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/eggs-6.svg"
+  },
+  {
+   "id": "colgate-200",
+   "cat": "personal",
+   "name": "Colgate Strong Teeth Toothpaste",
+   "name_hi": "कोलगेट टूथपेस्ट",
+   "size": "200 g",
+   "mrp": 120,
+   "price": 105,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/colgate-200.svg"
+  },
+  {
+   "id": "dettol-soap-4",
+   "cat": "personal",
+   "name": "Dettol Original Soap (Pack of 4)",
+   "name_hi": "डेटॉल साबुन (4 पैक)",
+   "size": "4 x 75 g",
+   "mrp": 200,
+   "price": 172,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/dettol-soap-4.svg"
+  },
+  {
+   "id": "clinic-plus-340",
+   "cat": "personal",
+   "name": "Clinic Plus Strong & Long Shampoo",
+   "name_hi": "क्लिनिक प्लस शैम्पू",
+   "size": "340 ml",
+   "mrp": 230,
+   "price": 199,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/clinic-plus-340.svg"
+  },
+  {
+   "id": "parachute-300",
+   "cat": "personal",
+   "name": "Parachute Coconut Oil",
+   "name_hi": "पैराशूट नारियल तेल",
+   "size": "300 ml",
+   "mrp": 160,
+   "price": 145,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/parachute-300.svg"
+  },
+  {
+   "id": "lifebuoy-handwash",
+   "cat": "personal",
+   "name": "Lifebuoy Handwash Refill",
+   "name_hi": "लाइफबॉय हैंडवॉश रिफ़िल",
+   "size": "750 ml",
+   "mrp": 149,
+   "price": 119,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/lifebuoy-handwash.svg"
+  },
+  {
+   "id": "surf-excel-1",
+   "cat": "household",
+   "name": "Surf Excel Easy Wash Detergent",
+   "name_hi": "सर्फ़ एक्सेल डिटर्जेंट",
+   "size": "1 kg",
+   "mrp": 150,
+   "price": 138,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/surf-excel-1.svg"
+  },
+  {
+   "id": "vim-bar-3",
+   "cat": "household",
+   "name": "Vim Dishwash Bar (Pack of 3)",
+   "name_hi": "विम बार (3 पैक)",
+   "size": "3 x 200 g",
+   "mrp": 75,
+   "price": 66,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/vim-bar-3.svg"
+  },
+  {
+   "id": "harpic-500",
+   "cat": "household",
+   "name": "Harpic Power Plus Toilet Cleaner",
+   "name_hi": "हार्पिक टॉयलेट क्लीनर",
+   "size": "500 ml",
+   "mrp": 110,
+   "price": 99,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/harpic-500.svg"
+  },
+  {
+   "id": "lizol-500",
+   "cat": "household",
+   "name": "Lizol Floor Cleaner Citrus",
+   "name_hi": "लाइज़ोल फ़्लोर क्लीनर",
+   "size": "500 ml",
+   "mrp": 125,
+   "price": 112,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/lizol-500.svg"
+  },
+  {
+   "id": "good-knight-refill",
+   "cat": "household",
+   "name": "Good Knight Gold Flash Refill",
+   "name_hi": "गुड नाइट रिफ़िल",
+   "size": "45 ml",
+   "mrp": 95,
+   "price": 89,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/good-knight-refill.svg"
+  },
+  {
+   "id": "garbage-bags",
+   "cat": "household",
+   "name": "Garbage Bags Medium (30 pcs)",
+   "name_hi": "कचरा थैली (30 पीस)",
+   "size": "30 pcs",
+   "mrp": 120,
+   "price": 89,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/garbage-bags.svg"
+  },
+  {
+   "id": "agarbatti-cycle",
+   "cat": "pooja",
+   "name": "Cycle Three-in-One Agarbatti",
+   "name_hi": "साइकिल अगरबत्ती",
+   "size": "1 pack",
+   "mrp": 65,
+   "price": 60,
+   "stock": true,
+   "tag": "bestseller",
+   "img": "img/p/agarbatti-cycle.svg"
+  },
+  {
+   "id": "camphor-50",
+   "cat": "pooja",
+   "name": "Kapoor (Camphor) Tablets",
+   "name_hi": "कपूर",
+   "size": "50 g",
+   "mrp": 90,
+   "price": 80,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/camphor-50.svg"
+  },
+  {
+   "id": "diya-ghee-batti",
+   "cat": "pooja",
+   "name": "Ghee Batti / Cotton Wicks",
+   "name_hi": "घी बत्ती",
+   "size": "100 pcs",
+   "mrp": 60,
+   "price": 50,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/diya-ghee-batti.svg"
+  },
+  {
+   "id": "kumkum-roli",
+   "cat": "pooja",
+   "name": "Kumkum Roli",
+   "name_hi": "कुमकुम रोली",
+   "size": "50 g",
+   "mrp": 30,
+   "price": 25,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/kumkum-roli.svg"
+  },
+  {
+   "id": "dhoop-sticks",
+   "cat": "pooja",
+   "name": "Dhoop Sticks Sandal",
+   "name_hi": "धूप बत्ती चंदन",
+   "size": "20 pcs",
+   "mrp": 50,
+   "price": 45,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/dhoop-sticks.svg"
+  },
+  {
+   "id": "matchbox-10",
+   "cat": "pooja",
+   "name": "Matchbox (Pack of 10)",
+   "name_hi": "माचिस (10 पैक)",
+   "size": "10 pcs",
+   "mrp": 20,
+   "price": 20,
+   "stock": true,
+   "tag": "",
+   "img": "img/p/matchbox-10.svg"
+  }
+ ],
+ "combos": [
+  {
+   "id": "bdl-family",
+   "badge": "Home Favorite",
+   "badge_hi": "घर की पसंद",
+   "title": "Monthly Family Ration",
+   "title_hi": "मासिक फ़ैमिली राशन",
+   "desc": "Fortune Oil 5L + Mustard Oil 1L + Moong Dal 1kg + Arhar Dal 1kg + Atta 5kg + Sugar 2 pkt",
+   "items": [
+    [
+     "gb-2",
+     1
+    ],
+    [
+     "gb-3",
+     1
+    ],
+    [
+     "gb-4",
+     1
+    ],
+    [
+     "gb-5",
+     1
+    ],
+    [
+     "gb-9",
+     5
+    ],
+    [
+     "gb-8",
+     2
+    ]
+   ],
+   "ref": true
+  },
+  {
+   "id": "bdl-spices",
+   "badge": "Pure Masale",
+   "badge_hi": "शुद्ध मसाले",
+   "title": "Essential Spice Trio",
+   "title_hi": "ज़रूरी मसाला तिकड़ी",
+   "desc": "Haldi Powder 1kg + Dhania Powder 1kg + Mirchi Powder 1kg, freshly packed",
+   "items": [
+    [
+     "gb-13",
+     1
+    ],
+    [
+     "gb-14",
+     1
+    ],
+    [
+     "gb-15",
+     1
+    ]
+   ],
+   "ref": true
+  },
+  {
+   "id": "bdl-catering",
+   "badge": "B2B Bulk",
+   "badge_hi": "B2B थोक",
+   "title": "Catering Starter Kit",
+   "title_hi": "कैटरिंग स्टार्टर किट",
+   "desc": "Anik Ghee 5kg Tin + Fortune Oil 5L (x2) + Besan 5kg + Kaju Tukda 2kg",
+   "items": [
+    [
+     "gb-1",
+     1
+    ],
+    [
+     "gb-2",
+     2
+    ],
+    [
+     "gb-12",
+     5
+    ],
+    [
+     "gb-21",
+     2
+    ]
+   ],
+   "ref": true
+  },
+  {
+   "id": "bdl-chai",
+   "badge": "Morning Pack",
+   "badge_hi": "सुबह का पैक",
+   "title": "Chai & Nashta Combo",
+   "title_hi": "चाय-नाश्ता कॉम्बो",
+   "desc": "Tata Tea Gold 500g + Parle-G 800g + Amul Milk x2 + Brown Bread",
+   "items": [
+    [
+     "tata-tea-gold-500",
+     1
+    ],
+    [
+     "parle-g-800",
+     1
+    ],
+    [
+     "amul-taaza-500",
+     2
+    ],
+    [
+     "bread-400",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "bdl-pooja",
+   "badge": "Festive",
+   "badge_hi": "त्योहार",
+   "title": "Daily Pooja Kit",
+   "title_hi": "रोज़ की पूजा किट",
+   "desc": "Agarbatti + Kapoor + Ghee Batti + Kumkum + Matchbox",
+   "items": [
+    [
+     "agarbatti-cycle",
+     1
+    ],
+    [
+     "camphor-50",
+     1
+    ],
+    [
+     "diya-ghee-batti",
+     1
+    ],
+    [
+     "kumkum-roli",
+     1
+    ],
+    [
+     "matchbox-10",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "bdl-dryfruit",
+   "badge": "Gift Ready",
+   "badge_hi": "गिफ़्ट",
+   "title": "Winter Dry Fruit Box",
+   "title_hi": "सर्दियों का ड्राई फ्रूट बॉक्स",
+   "desc": "Kaju Gota 1kg + Badam 1kg + Elaichi (as listed) for sweets & gifting",
+   "items": [
+    [
+     "gb-20",
+     1
+    ],
+    [
+     "gb-22",
+     1
+    ]
+   ]
+  }
+ ],
+ "pairs": {
+  "gb-9": [
+   "gb-3",
+   "gb-4",
+   "gb-13"
+  ],
+  "gb-4": [
+   "gb-13",
+   "gb-16",
+   "gb-9"
+  ],
+  "gb-5": [
+   "gb-13",
+   "gb-16",
+   "hing-50"
+  ],
+  "gb-2": [
+   "gb-9",
+   "gb-8"
+  ],
+  "tata-tea-gold-500": [
+   "parle-g-800",
+   "amul-taaza-500",
+   "gb-8"
+  ],
+  "red-label-500": [
+   "parle-g-800",
+   "amul-taaza-500",
+   "gb-8"
+  ],
+  "maggi-12": [
+   "amul-butter-100",
+   "kurkure-90"
+  ],
+  "bread-400": [
+   "amul-butter-100",
+   "eggs-6",
+   "amul-taaza-500"
+  ],
+  "amul-paneer-200": [
+   "gb-15",
+   "gb-14",
+   "amul-butter-100"
+  ],
+  "agarbatti-cycle": [
+   "camphor-50",
+   "diya-ghee-batti",
+   "matchbox-10"
+  ],
+  "gb-20": [
+   "gb-22",
+   "gb-18"
+  ],
+  "gb-22": [
+   "gb-20",
+   "gb-23"
+  ],
+  "surf-excel-1": [
+   "vim-bar-3",
+   "harpic-500"
+  ],
+  "colgate-200": [
+   "dettol-soap-4",
+   "clinic-plus-340"
+  ],
+  "india-gate-basmati-1": [
+   "gb-5",
+   "amul-ghee-1l",
+   "gb-16"
+  ],
+  "amul-ghee-1l": [
+   "india-gate-basmati-1",
+   "gb-8"
+  ]
+ },
+ "aliases": {
+  "aata": "atta",
+  "atta": "atta",
+  "chawal": "rice",
+  "chaawal": "rice",
+  "daal": "dal",
+  "tel": "oil",
+  "ghee": "ghee",
+  "cheeni": "sugar",
+  "shakkar": "sugar",
+  "namak": "salt",
+  "haldi": "turmeric",
+  "mirch": "chilli",
+  "dhaniya": "coriander",
+  "jeera": "cumin",
+  "elaichi": "cardamom",
+  "kaju": "cashew",
+  "badam": "almond",
+  "doodh": "milk",
+  "dahi": "curd",
+  "makhan": "butter",
+  "chai": "tea",
+  "sabun": "soap",
+  "agarbatti": "agarbatti",
+  "kapoor": "camphor",
+  "biskut": "biscuit",
+  "besan": "besan",
+  "suji": "suji",
+  "sooji": "suji",
+  "maida": "maida"
+ }
+}

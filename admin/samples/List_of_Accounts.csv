@@ -1,0 +1,9 @@
+Name of Ledger,Under,Opening Balance,Dr/Cr,Address,Mobile No.,GSTIN/UIN,State
+Cash,Cash-in-Hand,15000.00,Dr,,,,
+Sharma Caterers,Sundry Debtors,"12,450.00",Dr,"Hakim Para, Siliguri",9800000001,,West Bengal
+Gupta Sweets,Sundry Debtors,"3,200.00",Dr,"Hill Cart Road, Siliguri",9800000002,19AAAAA0000A1Z5,West Bengal
+Test Customer Walk-in,Sundry Debtors,0.00,,,,,
+Agarwal Traders Kolkata,Sundry Creditors,"48,000.00",Cr,"Burrabazar, Kolkata",9800000003,19BBBBB1111B1Z6,West Bengal
+North Bengal Spices Co,Sundry Creditors,"9,500.00",Cr,Siliguri,9800000004,,West Bengal
+Shop Rent,Indirect Expenses,,,,,,
+Sharma Caterers,Sundry Debtors,"12,450.00",Dr,"Hakim Para, Siliguri",9800000001,,West Bengal

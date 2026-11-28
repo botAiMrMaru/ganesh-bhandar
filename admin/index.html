@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f3f22">
+<title>GB Back Office</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="gate" class="gate"><div class="gcard"><img src="../icon-192.png" alt="" width="56" height="56"><h1>GB Back Office</h1><p class="mut">Private. Shop staff only.</p><div id="gateBody">Loading…</div></div></div>
+<div id="app" hidden>
+ <aside id="side" aria-label="Back office menu">
+  <div class="sbrand"><img src="../icon-192.png" alt="" width="32" height="32"><div><b>GB Back Office</b><small id="whoami"></small></div></div>
+  <nav id="nav"></nav>
+  <div class="sfoot"><span id="modeTag" class="tag"></span><button id="logout" class="btn sm ghost" type="button">Sign out</button></div>
+ </aside>
+ <div class="main">
+  <header class="tbar"><button id="menuBtn" class="btn sm ghost" type="button" aria-label="Menu">☰</button><h1 id="title">Dashboard</h1><div class="tright"><input id="gsearch" class="inp sm" type="search" placeholder="Search items, customers, bills…" maxlength="40" aria-label="Search"><span id="alerts" class="pill warn" hidden></span></div></header>
+  <main id="view" tabindex="-1"></main>
+ </div>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="dlgForm" novalidate><h2 id="dlgT"></h2><div id="dlgBody"></div><div class="dlgf" id="dlgFoot"></div></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="../supabase.js"></script>
+<script src="db.js"></script>
+<script src="core.js"></script>
+<script src="mod-sales.js"></script>
+<script src="mod-stock.js"></script>
+<script src="mod-money.js"></script>
+<script src="tally.js"></script>
+<script src="mod-admin.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

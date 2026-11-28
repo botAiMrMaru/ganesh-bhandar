@@ -1,0 +1,5 @@
+{
+  "_readme": "Ganesh Bhandar's OWN Supabase project (not shared with any other app). Paste the Project URL and the anon public key from Supabase > Project Settings > API. The anon key is safe to publish because every table is protected by Row Level Security. NEVER paste the service_role key here.",
+  "supabase_url": "",
+  "supabase_anon_key": ""
+}
