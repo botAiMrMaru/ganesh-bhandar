@@ -1,5 +1,5 @@
 {
-  "_readme": "Shop details used across the website and app. Values starting with FILL_ are still needed from Sohit and stay hidden on the site until filled (UPI ID, bank details). Numbers: digits only with country code.",
+  "_readme": "Shop details used across the website and app. Values starting with FILL_ stay hidden until filled. The UPI QR and payee name are public so customers can pay. Bank account number and IFSC are NOT stored here; they are shown only to signed-in customers from the server.",
   "name": "GB Ganesh Bhandar",
   "short_name": "Ganesh Bhandar",
   "name_hi": "जीबी गणेश भंडार",
@@ -34,18 +34,13 @@
   "email": "ganeshbhandarslg@gmail.com",
   "gstin": "19BRBPA0065N3ZT",
   "gst_note": "Composition Scheme · Bill of Supply",
-  "upi_id": "FILL_UPI_ID",
-  "bank": {
-    "account_name": "FILL_BANK_ACCOUNT_NAME",
-    "bank_name": "FILL_BANK_NAME",
-    "account_no": "FILL_BANK_ACCOUNT_NO",
-    "ifsc": "FILL_BANK_IFSC"
-  },
+  "upi_id": "MAB.037135039160165@AXISBANK",
   "google_rating": 4.3,
   "google_reviews": 15,
   "maps_url": "https://www.google.com/maps/search/?api=1&query=GB+Ganesh+Bhandar+Station+Feeder+Road+Mahananda+Para+Siliguri",
   "hours": {
     "days": [
+      0,
       1,
       2,
       3,
@@ -53,11 +48,11 @@
       5,
       6
     ],
-    "open": "10:00",
-    "close": "20:04",
-    "label": "Mon–Sat, 10:00 AM–8:04 PM",
-    "label_hi": "सोम–शनि, सुबह 10:00 – रात 8:04",
-    "closed_label": "Sunday closed"
+    "open": "09:30",
+    "close": "20:30",
+    "label": "Open daily, 9:30 AM–8:30 PM",
+    "label_hi": "रोज़ खुला, सुबह 9:30 – रात 8:30",
+    "closed_label": ""
   },
   "delivery": {
     "fee": 25,
@@ -196,7 +191,7 @@
     },
     {
       "q": "What payment methods do you accept?",
-      "a": "Cash on Delivery and UPI on delivery (GPay, PhonePe, Paytm) for home orders. NEFT/IMPS bank transfer for institutional and bulk orders, and cash at the store. We never ask for card details on this website.",
+      "a": "Cash on Delivery and UPI (GPay, PhonePe, Paytm): scan the shop QR or tap Pay via UPI app. After you pay, enter the UTR / UPI reference at checkout so we can verify it. Signed-in customers can also pay by bank transfer (account details are shown at checkout). We never ask for card details on this website.",
       "ref": true
     },
     {
@@ -206,7 +201,7 @@
     },
     {
       "q": "Are you open on Sundays?",
-      "a": "Our store is open Monday to Saturday from 10:00 AM to 8:04 PM and closed on Sundays. You can still place an order or message your list on Sunday and we will confirm it Monday morning.",
+      "a": "Yes. The shop is open every day from 9:30 AM to 8:30 PM, including Sundays.",
       "ref": true
     },
     {
@@ -221,5 +216,7 @@
       "q": "Can I return something?",
       "a": "Yes. Tell us at delivery or within 24 hours for damaged, wrong or expired items. See the Refund & Return policy."
     }
-  ]
+  ],
+  "upi_qr": "img/upi-qr.png",
+  "pay_to": "GANESH BHANDAR"
 }

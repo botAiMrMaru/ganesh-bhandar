@@ -25,6 +25,12 @@ reg({ id: 'staff', title: 'Staff & roles', group: 'Admin', perm: 'staff', icon: 
     panel('What each role can do (checked on the server)', matrix, h('p', { class: 'mut sm' }, 'An owner cannot remove or demote their own owner role, so the shop is never locked out.')));
 } });
 
+
+async function bankPanel() {
+  const b = Object.assign({ pay_to: 'GANESH BHANDAR', account_name: 'Ganesh Bhandar', bank_name: 'Axis Bank', account_no: '', ifsc: '' }, (await GB.settings('bank')) || {});
+  const fb = form([{ k: 'pay_to', label: 'Pay to (shown with the QR)', max: 80 }, { k: 'account_name', label: 'Account holder', max: 80 }, { k: 'bank_name', label: 'Bank name', max: 60 }, { k: 'account_no', label: 'Account number (signed-in customers only)', max: 20 }, { k: 'ifsc', label: 'IFSC (signed-in customers only)', max: 15 }], b);
+  return panel('Bank details (private)', fb, h('p', { class: 'sm mut' }, 'Shown only to customers who are signed in, at checkout. Not published on the public website. Do not put MID, TID or helpdesk numbers here.'), h('button', { class: 'btn', type: 'button', onclick: async () => { try { const o = fb.read(); o.ifsc = String(o.ifsc || '').toUpperCase(); await S.db.upsert('settings', [{ key: 'bank', value: o }]); GB.cache.settings = null; toast('Saved'); } catch (e) { toast(e.message); } } }, 'Save bank'));
+}
 reg({ id: 'settings', title: 'Settings & coupons', group: 'Admin', perm: 'accounts', icon: '⚙️', async render(v) {
   const gst = (await GB.settings('gst')) || { scheme: 'composition', composition_rate: 1 };
   const del = (await GB.settings('delivery')) || Object.assign({ fee: 25, free_above: 299, min_order: 99 }, (S.shop && S.shop.delivery) || {});
@@ -47,8 +53,9 @@ reg({ id: 'settings', title: 'Settings & coupons', group: 'Admin', perm: 'accoun
     panel('Delivery', fd2, h('button', { class: 'btn', type: 'button', onclick: save('delivery', fd2) }, 'Save delivery')),
     panel('GB Points & referrals', fl, h('p', { class: 'sm mut' }, 'Tiers: Silver (0), Gold (300 lifetime points, 1.25×), Platinum (1000, 1.5×). Points are given only when an order is delivered.'), h('button', { class: 'btn', type: 'button', onclick: saveLoy }, 'Save points')),
     panel('Delivery riders', fr, h('button', { class: 'btn', type: 'button', onclick: saveRid }, 'Save riders')),
+    await bankPanel(),
     panel(['Coupons', h('button', { class: 'btn sm', type: 'button', onclick: () => cform() }, '+ Coupon')], table([{ k: 'code', label: 'Code' }, { k: 'type', label: 'Type' }, { k: 'value', label: 'Value', num: true }, { k: 'min_total', label: 'Min ₹', num: true }, { k: 'max_off', label: 'Max ₹', num: true }, { k: 'active', label: 'Active', v: c => c.active ? 'yes' : 'no' }], coupons, { name: 'coupons', onrow: cform, empty: 'No coupons in the database yet. The website uses the ones in shop.json until you add them here.' })),
-    panel('Shop details', h('p', { class: 'sm' }, 'Name, address, phone, hours and FAQ are in the website file shop.json. Still to fill: UPI ID and bank details (they stay hidden on the website until filled).')));
+    panel('Shop details', h('p', { class: 'sm' }, 'Name, address, phone, hours and FAQ are in the website file shop.json. The UPI QR is on the checkout page. Bank account number and IFSC are stored privately and shown only to signed-in customers at checkout.')));
 } });
 
 reg({ id: 'audit', title: 'Audit log', group: 'Admin', perm: 'audit', icon: '🛡️', async render(v) {

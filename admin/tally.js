@@ -23,7 +23,7 @@ function pdate(v) {
   if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
   return null;
 }
-const CAT_GUESS = [[/ghee|oil|tel\b/i, 'oil'], [/dal|pulse|rajma|chana|moong|masoor|arhar|toor|urad/i, 'dals'], [/masala|spice|haldi|mirch|jeera|dhania|elaichi|posto|hing|turmeric|chilli|coriander|cumin/i, 'spices'],
+const CAT_GUESS = [[/milk|butter(?! paper)|cheese|paneer|panner|khowa|dahi|curd|milkmaid|amul gold|amul tazza|amul taaza|amul cream|everyday milk/i, 'dairy'], [/ghee|oil|tel\b/i, 'oil'], [/dal|pulse|rajma|chana|moong|masoor|arhar|toor|urad/i, 'dals'], [/masala|spice|haldi|mirch|jeera|dhania|elaichi|posto|hing|turmeric|chilli|coriander|cumin/i, 'spices'],
   [/kaju|badam|almond|cashew|dry ?fruit|magaj|kishmish|raisin|pista|walnut|akhrot/i, 'dryfruits'], [/atta|maida|suji|besan|rice|chawal|sugar|cheeni|flour|salt|poha/i, 'staples'], [/biscuit|namkeen|snack|chips|bhujia|noodle|maggi/i, 'snacks'],
   [/tea|chai|coffee|drink|juice|cola/i, 'beverages'], [/soap|shampoo|paste|cream|hair|tooth/i, 'personal'], [/detergent|cleaner|vim|harpic|lizol|surf|phenyl|broom/i, 'household'], [/sauce|jam|achar|pickle|noodle|maggi|pasta|honey|vinegar|oats/i, 'grocery'], [/agarbatti|dhoop|kapoor|camphor|diya|pooja|roli|kumkum|sindoor|chandan|puja|hawan|moli|batti/i, 'pooja']];
 const guessCat = (name, grp) => { const s = name + ' ' + (grp || ''); for (const [re, c] of CAT_GUESS) if (re.test(s)) return c; return 'daily'; };

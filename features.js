@@ -263,7 +263,7 @@ async function renderMonthly() {
 }
 
 // ---------- monthly ration subscription ----------
-const SLOTS = () => [tr('Morning (8–11 AM)', 'सुबह (8–11)'), tr('Afternoon (12–3 PM)', 'दोपहर (12–3)'), tr('Evening (5–8 PM)', 'शाम (5–8)')];
+const SLOTS = () => [tr('Morning (9:30 AM–12:30 PM)', 'सुबह (9:30–12:30)'), tr('Afternoon (12:30–4:30 PM)', 'दोपहर (12:30–4:30)'), tr('Evening (4:30–8:30 PM)', 'शाम (4:30–8:30)')];
 async function renderSubs(parts) {
   const title = '🗓️ ' + tr('Monthly ration subscription', 'मासिक राशन सब्सक्रिप्शन');
   if (!S.sb || !S.user) return needSignIn(title);

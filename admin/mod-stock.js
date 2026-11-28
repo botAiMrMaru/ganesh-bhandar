@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const { h, rs, num, today, fd, fdt, toast, S, can, dialog, form, table, kpi, panel, pill, reg, get, confirmDlg, download } = GB;
-const CATS = [['staples', 'Atta, Rice, Sugar & Salt'], ['dals', 'Dals, Pulses & Grains'], ['oil', 'Oil & Ghee'], ['spices', 'Masala, Spices & Herbs'], ['dryfruits', 'Dry Fruits & Seeds'], ['snacks', 'Snacks, Biscuits & Sweets'], ['beverages', 'Tea, Coffee & Drinks'], ['grocery', 'Packaged Food, Sauces & Pickles'], ['household', 'Cleaning & Household'], ['personal', 'Personal Care & Health'], ['pooja', 'Pooja Samagri'], ['daily', 'Daily Needs & General'], ['other', 'Other']];
+const CATS = [['staples', 'Atta, Rice, Sugar & Salt'], ['dals', 'Dals, Pulses & Grains'], ['oil', 'Oil & Ghee'], ['spices', 'Masala, Spices & Herbs'], ['dryfruits', 'Dry Fruits & Seeds'], ['snacks', 'Snacks, Biscuits & Sweets'], ['beverages', 'Tea, Coffee & Drinks'], ['grocery', 'Packaged Food, Sauces & Pickles'], ['household', 'Cleaning & Household'], ['personal', 'Personal Care & Health'], ['pooja', 'Pooja Samagri'], ['dairy', 'Milk, Butter, Cheese & Dairy'], ['daily', 'Daily Needs & General'], ['other', 'Other']];
 const UNITS = ['pcs', 'kg', 'g', 'L', 'ml', 'pkt', 'box', 'tin', 'jar', 'bag', 'dozen', 'bottle', 'carton'];
 const margin = i => Number(i.price) > 0 && Number(i.purchase_price) > 0 ? Math.round((Number(i.price) - Number(i.purchase_price)) / Number(i.price) * 1000) / 10 : null;
 const ITEM_FIELDS = [
@@ -19,8 +19,8 @@ const ITEM_FIELDS = [
 
 async function itemForm(it) {
   const f = form(ITEM_FIELDS, it || { unit: 'pcs', cat: 'other', online: true, gst_rate: 0 });
-  return dialog(it ? 'Edit item' : 'New item', [f, h('p', { class: 'mut sm' }, 'Margin = (selling − purchase) ÷ selling. Selling price may not be above MRP on the website.')], [['Cancel', 'ghost', null], ['Save', '', async () => {
-    const o = f.read(); if (o.mrp && o.price > o.mrp) throw new Error('Selling price is above MRP'); if (!o.mrp) o.mrp = o.price; if (!o.barcode) o.barcode = null;
+  return dialog(it ? 'Edit item' : 'New item', [f, h('p', { class: 'mut sm' }, 'Margin = (selling − purchase) ÷ selling. Selling price may not be above MRP on the website. A selling price of 0 is flagged “Needs price” and stays off the website until you set a price (if “Show on website” is on, it then appears automatically).')], [['Cancel', 'ghost', null], ['Save', '', async () => {
+    const o = f.read(); if (o.mrp && o.price > o.mrp) throw new Error('Selling price is above MRP'); if (!o.mrp) o.mrp = o.price; if (!o.barcode) o.barcode = null; if (!o.price) { o.price = 0; o.note = 'needs price'; } else if (o.note === 'needs price') o.note = '';
     o.gst_rate = Number(o.gst_rate); ['purchase_price', 'stock_qty', 'reorder_level'].forEach(k => o[k] = o[k] || 0);
     return it ? S.db.update('items', it.id, o) : (await S.db.insert('items', o))[0]; }]]);
 }
@@ -33,16 +33,21 @@ reg({ id: 'inventory', title: 'Inventory', group: 'Stock', perm: 'inventory', ic
   v.append(tabs);
   if (tab === 'items') {
     const low = items.filter(i => i.track_stock && Number(i.stock_qty) <= Number(i.reorder_level));
-    v.append(h('div', { class: 'cards' }, kpi('Items', items.length), kpi('Low stock', low.length, 'reorder now', low.length ? 'bad' : ''), kpi('Not tracked', items.filter(i => !i.track_stock).length, 'stock not counted yet', 'warn'),
+    const needs = items.filter(i => !Number(i.price) || Number(i.price) <= 0 || i.note === 'needs price');
+    v.append(h('div', { class: 'cards' },
+      kpi('Items', items.length),
+      h('a', { href: '#/inventory?f=low', class: 'plain' }, kpi('Low stock', low.length, 'reorder now', low.length ? 'bad' : '')),
+      h('a', { href: '#/inventory?f=needs', class: 'plain' }, kpi('Needs price', needs.length, 'hidden from the shop until priced', needs.length ? 'warn' : '')),
+      kpi('Not tracked', items.filter(i => !i.track_stock).length, 'stock not counted yet', 'warn'),
       kpi('Avg margin', (() => { const m = items.map(margin).filter(x => x != null); return m.length ? (m.reduce((a, b) => a + b, 0) / m.length).toFixed(1) + '%' : '—'; })(), 'where purchase price known')));
-    const rows = flt === 'low' ? low : flt ? items.filter(i => i.sku === flt || i.barcode === flt) : items;
+    const rows = flt === 'low' ? low : flt === 'needs' ? needs : flt ? items.filter(i => i.sku === flt || i.barcode === flt) : items;
     v.append(table([{ k: 'sku', label: 'SKU' }, { k: 'barcode', label: 'Barcode' }, { k: 'name', label: 'Item' }, { k: 'cat', label: 'Category' }, { k: 'unit', label: 'Unit' },
       { k: 'stock_qty', label: 'Stock', num: true, v: i => Number(i.stock_qty), render: i => i.track_stock ? h('span', { class: Number(i.stock_qty) <= Number(i.reorder_level) ? 'pill bad' : '' }, num(i.stock_qty)) : pill('not tracked') },
       { k: 'reorder_level', label: 'Reorder', num: true, v: i => Number(i.reorder_level) }, { k: 'purchase_price', label: 'Purchase', num: true, money: true, v: i => Number(i.purchase_price) },
-      { k: 'price', label: 'Sell', num: true, money: true, v: i => Number(i.price) }, { k: 'mrp', label: 'MRP', num: true, money: true, v: i => Number(i.mrp) },
+      { k: 'price', label: 'Sell', num: true, money: true, v: i => Number(i.price), render: i => (!Number(i.price) || i.note === 'needs price') ? pill('Needs price', 'warn') : rs(i.price) }, { k: 'mrp', label: 'MRP', num: true, money: true, v: i => Number(i.mrp) },
       { k: 'margin', label: 'Margin %', num: true, v: margin }, { k: 'gst_rate', label: 'GST %', num: true }, { k: 'online', label: 'Web', v: i => i.online ? 'Yes' : 'No' }],
       rows, { name: 'stock-items', onrow: async i => { if (await itemForm(i)) location.hash = '#/inventory?r=' + Date.now(); },
-        tools: [h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await itemForm()) location.hash = '#/inventory?r=' + Date.now(); } }, '+ New item'),
+        tools: [h('a', { class: 'btn sm ' + (flt===''?'':'o'), href: '#/inventory' }, 'All'), h('a', { class: 'btn sm ' + (flt==='low'?'':'o'), href: '#/inventory?f=low' }, 'Low stock'), h('a', { class: 'btn sm ' + (flt==='needs'?'':'o'), href: '#/inventory?f=needs' }, 'Needs price'), h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await itemForm()) location.hash = '#/inventory?r=' + Date.now(); } }, '+ New item'),
           h('button', { class: 'btn sm o', type: 'button', onclick: () => adjust(items) }, 'Stock adjust'),
           h('button', { class: 'btn sm o', type: 'button', onclick: () => exportSite(items) }, 'Export products.json')] }));
   } else if (tab === 'batches') {

@@ -88,14 +88,14 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
     const act = o => h('div', { class: 'row' },
       NEXT[o.status] ? h('button', { class: 'btn sm', type: 'button', onclick: async e => { e.stopPropagation(); try { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: NEXT[o.status] }); toast('Status updated'); } catch (x) { toast(x.message); } draw(); } }, '→ ' + OST[NEXT[o.status]][0]) : null,
       ['packed', 'out_for_delivery', 'placed'].includes(o.status) ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); assign(o); } }, o.rider ? '🛵 ' + o.rider : 'Assign rider') : null,
-      o.status === 'delivered' && can('pos') ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); toBill(o); } }, 'Make bill') : null);
+      o.status === 'delivered' && can('pos') ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); toBill(o); } }, 'Make bill') : null, o.payment !== 'cod' && !o.payment_verified ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); verifyPay(o); } }, o.payment_ref ? 'Verify UPI' : 'Mark UPI paid') : null);
     if (mode === 'board') {
       const cols = [['placed', 'New'], ['packed', 'Packed'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered today']];
       v.append(h('div', { class: 'kanban' }, cols.map(([st, label]) => { const list = orders.filter(o => o.status === st && (st !== 'delivered' || todayDone(o)));
         return h('section', { class: 'kcol k-' + st }, h('h3', null, `${label} · ${list.length}`), list.length ? list.map(o => h('article', { class: 'kcard', tabindex: 0, onclick: () => showOrder(o), onkeydown: e => { if (e.key === 'Enter') showOrder(o); } },
           h('div', { class: 'row sb' }, h('b', null, o.order_no), h('span', { class: 'sm mut' }, fdt(o.created_at).split(', ').pop())),
           h('div', null, `${o.name} · ${(o.address || {}).area || ''}`), h('div', { class: 'sm mut' }, `${(o.items || []).length} items · ${o.payment === 'cod' ? 'COD' : 'UPI on delivery'} · ${o.slot || ''}${o.sub_id ? ' · monthly ration' : ''}`),
-          h('div', { class: 'row sb' }, h('b', null, rs(o.total)), o.notes ? h('span', { class: 'pill warn' }, 'note') : null), act(o))) : h('p', { class: 'sm mut' }, '—')); })));
+          h('div', { class: 'row sb' }, h('b', null, rs(o.total)), payMark(o), o.notes ? h('span', { class: 'pill warn' }, 'note') : null), act(o))) : h('p', { class: 'sm mut' }, '—')); })));
     } else if (mode === 'riders') {
       const open = orders.filter(o => ['packed', 'out_for_delivery'].includes(o.status));
       const names = Array.from(new Set(riders.map(r => r.name).concat(open.map(o => o.rider).filter(Boolean))));
@@ -114,6 +114,13 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
       ], orders, { name: 'online-orders', onrow: showOrder, empty: 'No online orders yet.' }));
     }
   };
+
+  const payMark = o => o.payment === 'cod' ? h('span', { class: 'pill' }, 'COD') : h('span', { class: 'pill ' + (o.payment_verified ? 'ok' : 'warn') }, o.payment_verified ? 'UPI verified' : (o.payment_ref ? 'UTR ' + o.payment_ref : 'UPI unpaid'));
+  async function verifyPay(o) {
+    const f = form([{ k: 'ref', label: 'UTR / UPI reference', max: 22, req: !o.payment_ref }], { ref: o.payment_ref || '' });
+    if (await dialog('Verify payment · ' + o.order_no, [h('p', null, `${o.name} · ${rs(o.total)}`), f], [['Cancel', 'ghost', null], ['Mark verified', '', async () => { const x = f.read(); await S.db.rpc('set_payment_verified', { p_order_no: o.order_no, p_ok: true, p_ref: x.ref || o.payment_ref || '' }); toast('Payment marked verified'); }]])) draw();
+  }
+
   async function assign(o) {
     const opts = [['', '— none —']].concat(riders.map(r => [r.name, r.name + (r.phone ? ' · ' + r.phone : '')]));
     const f = form([{ k: 'rider', label: 'Delivery rider', type: 'select', opts: opts.some(x => x[0] === o.rider) || !o.rider ? opts : opts.concat([[o.rider, o.rider]]) }, { k: 'other', label: 'Or type a name', max: 80 }], { rider: o.rider || '' });
@@ -122,7 +129,7 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
   async function showOrder(o) {
     const a = o.address || {};
     await dialog('Order ' + o.order_no, [h('p', null, `${o.name} · `, h('a', { href: 'tel:+91' + o.phone }, o.phone)), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
-      o.rider ? h('p', null, '🛵 ' + o.rider) : null,
+      o.rider ? h('p', null, '🛵 ' + o.rider) : null, payMark(o), o.payment_ref ? h('p', null, 'UTR / UPI ref: ', h('b', null, o.payment_ref)) : (o.payment !== 'cod' ? h('p', { class: 'mut' }, 'No UTR entered yet.') : null),
       table([{ k: 'name', label: 'Item' }, { k: 'size', label: 'Size' }, { k: 'qty', label: 'Qty', num: true }, { k: 'price', label: 'Rate', num: true, money: true }], o.items || [], { name: 'order-' + o.order_no }),
       h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)}${o.points_used ? ` (incl. ${o.points_used} GB Points)` : ''} = ${rs(o.total)}`),
       h('p', { class: 'sm mut' }, o.stock_deducted ? 'Stock was reduced when this order was placed (returns to stock if cancelled).' : '')],

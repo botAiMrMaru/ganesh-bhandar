@@ -37,7 +37,7 @@ const T = {
     add: 'ADD', seeAll: 'See all', shopByCat: 'Shop by category', bestsellers: 'Bestsellers', buyAgain: 'Buy again', combos: 'One-tap combos', combosSub: 'Monthly ration, spice trio and catering kits in one tap',
     addPack: '+ Add pack', estTotal: 'Pack total', offersT: 'Offers & coupons', story: 'Our story', since: 'Since 1988', storyT: 'Three generations of trust',
     storyP: 'GB Ganesh Bhandar opened its doors in 1988 on Station Feeder Road, Mahananda Para (Mahabirsthan). We have served Siliguri families, caterers, restaurants and charitable trusts ever since: pure spices, fresh dals and atta, cooking oils, ghee tins and dry fruits, at fair retail and wholesale rates.',
-    years: 'years serving Siliguri', skus: 'everyday items', rating: 'on Google', openNow: 'Open now', closedNow: 'Closed now', closes: 'Closes', opens: 'Opens Mon–Sat 10:00 AM',
+    years: 'years serving Siliguri', skus: 'everyday items', rating: 'on Google', openNow: 'Open now', closedNow: 'Closed now', closes: 'Closes', opens: 'Opens at', opensTomorrow: 'Opens tomorrow',
     hours: 'Store hours & location', directions: 'Get directions', call: 'Call store', waOrder: 'Order on WhatsApp', b2b: 'B2B wholesale quote',
     delivery: 'Home delivery across Siliguri', deliverySub: 'Skip carrying heavy ration bags. Order here or send your list on WhatsApp.', tapArea: 'Tap your area',
     step1: 'Send your list', step1d: 'Add items here, or WhatsApp a photo of your written list.', step2: 'We confirm', step2d: 'We confirm today’s rates and your delivery slot.', step3: 'Doorstep delivery', step3d: 'Packed cleanly at our store. Pay cash or UPI on delivery.',
@@ -46,7 +46,7 @@ const T = {
     addMoreFree: 'Add {x} more for FREE delivery', freeUnlocked: 'Yay! FREE delivery unlocked', slotT: 'Delivery slot', express: 'Express', expressD: '~{m} min · nearby areas',
     apply: 'Apply', couponPh: 'Coupon code', proceed: 'Proceed to checkout', fbt: 'Frequently bought together', youMayLike: 'You may also like',
     checkout: 'Checkout', name: 'Full name', phone: 'Mobile number', addr: 'House / street / area', landmark: 'Landmark (optional)', area: 'Area', pin: 'PIN code', notes: 'Note for the shop (optional)',
-    pay: 'Payment', cod: 'Cash on Delivery', codD: 'Pay cash when your order arrives', upi: 'UPI on delivery', upiD: 'Scan the shop’s QR at your door: GPay, PhonePe, Paytm',
+    pay: 'Payment', cod: 'Cash on Delivery', codD: 'Pay cash when your order arrives', upi: 'UPI', upiD: 'Scan the QR or pay in your UPI app (GPay, PhonePe, Paytm). You can also pay when the order arrives.', payTo: 'Pay to', payApp: 'Pay via UPI app', utr: 'After paying, enter the UTR / UPI reference no.', utrH: 'Leave this blank if you will pay at the door. We will mark it verified once we see the payment.', bankTransfer: 'Bank transfer', acNo: 'A/c no.', bankName: 'Bank',
     online: 'Pay online (coming soon)', onlineD: 'Online payment is not switched on. We never ask for card details here.', place: 'Place order', placeWa: 'Place order on WhatsApp',
     saveAddr: 'Save this address on this phone', guestNote: 'Ordering as a guest: your order goes to the shop on WhatsApp. Sign in for order history and live status.',
     track: 'Track order', orderPlaced: 'Order placed', confirmed: 'Confirmed by shop', packed: 'Packed', ofd: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled',
@@ -64,7 +64,7 @@ const T = {
     add: 'जोड़ें', seeAll: 'सभी देखें', shopByCat: 'श्रेणी से खरीदें', bestsellers: 'सबसे ज़्यादा बिकने वाले', buyAgain: 'फिर से खरीदें', combos: 'वन-टैप कॉम्बो', combosSub: 'मासिक राशन, मसाला तिकड़ी और कैटरिंग किट एक टैप में',
     addPack: '+ पैक जोड़ें', estTotal: 'पैक कुल', offersT: 'ऑफ़र और कूपन', story: 'हमारी कहानी', since: '1988 से', storyT: 'तीन पीढ़ियों का भरोसा',
     storyP: 'जीबी गणेश भंडार 1988 में स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) में खुला। तब से हम सिलीगुड़ी के परिवारों, कैटरर्स, रेस्टोरेंट और ट्रस्टों की सेवा कर रहे हैं: शुद्ध मसाले, ताज़ी दालें और आटा, खाने का तेल, घी के टिन और ड्राई फ्रूट्स, सही खुदरा और थोक दाम पर।',
-    years: 'साल से सिलीगुड़ी की सेवा', skus: 'रोज़ की चीज़ें', rating: 'गूगल पर', openNow: 'अभी खुला है', closedNow: 'अभी बंद है', closes: 'बंद होगा', opens: 'सोम–शनि सुबह 10 बजे खुलेगा',
+    years: 'साल से सिलीगुड़ी की सेवा', skus: 'रोज़ की चीज़ें', rating: 'गूगल पर', openNow: 'अभी खुला है', closedNow: 'अभी बंद है', closes: 'बंद होगा', opens: 'खुलेगा', opensTomorrow: 'कल खुलेगा',
     hours: 'दुकान का समय और पता', directions: 'रास्ता देखें', call: 'कॉल करें', waOrder: 'व्हाट्सऐप पर ऑर्डर', b2b: 'B2B थोक कोटेशन',
     delivery: 'पूरे सिलीगुड़ी में होम डिलीवरी', deliverySub: 'भारी राशन बैग उठाने की ज़रूरत नहीं। यहाँ ऑर्डर करें या व्हाट्सऐप पर लिस्ट भेजें।', tapArea: 'अपना इलाका चुनें',
     step1: 'लिस्ट भेजें', step1d: 'यहाँ सामान जोड़ें या लिखी हुई लिस्ट की फ़ोटो व्हाट्सऐप करें।', step2: 'हम पक्का करेंगे', step2d: 'आज का रेट और डिलीवरी का समय पक्का करेंगे।', step3: 'घर तक डिलीवरी', step3d: 'दुकान पर साफ़ पैकिंग। डिलीवरी पर नकद या UPI।',
@@ -73,7 +73,7 @@ const T = {
     addMoreFree: 'फ्री डिलीवरी के लिए {x} और जोड़ें', freeUnlocked: 'वाह! फ्री डिलीवरी मिल गई', slotT: 'डिलीवरी का समय', express: 'एक्सप्रेस', expressD: '~{m} मिनट · पास के इलाके',
     apply: 'लगाएँ', couponPh: 'कूपन कोड', proceed: 'चेकआउट करें', fbt: 'अक्सर साथ में खरीदे जाते हैं', youMayLike: 'आपको यह भी पसंद आ सकता है',
     checkout: 'चेकआउट', name: 'पूरा नाम', phone: 'मोबाइल नंबर', addr: 'मकान / गली / इलाका', landmark: 'लैंडमार्क (वैकल्पिक)', area: 'इलाका', pin: 'पिन कोड', notes: 'दुकान के लिए नोट (वैकल्पिक)',
-    pay: 'भुगतान', cod: 'कैश ऑन डिलीवरी', codD: 'ऑर्डर आने पर नकद दें', upi: 'डिलीवरी पर UPI', upiD: 'दरवाज़े पर दुकान का QR स्कैन करें: GPay, PhonePe, Paytm',
+    pay: 'भुगतान', cod: 'कैश ऑन डिलीवरी', codD: 'ऑर्डर आने पर नकद दें', upi: 'UPI', upiD: 'QR स्कैन करें या UPI ऐप से पे करें (GPay, PhonePe, Paytm)। ऑर्डर आने पर भी पे कर सकते हैं।', payTo: 'भुगतान', payApp: 'UPI ऐप से पे करें', utr: 'पे करने के बाद UTR / UPI रेफरेंस नंबर लिखें', utrH: 'अगर आप दरवाज़े पर पे करेंगे तो खाली छोड़ दें। पेमेंट दिखते ही हम इसे वेरिफ़ाई कर देंगे।', bankTransfer: 'बैंक ट्रांसफर', acNo: 'खाता संख्या', bankName: 'बैंक',
     online: 'ऑनलाइन भुगतान (जल्द)', onlineD: 'ऑनलाइन भुगतान अभी चालू नहीं है। हम यहाँ कार्ड की जानकारी कभी नहीं माँगते।', place: 'ऑर्डर करें', placeWa: 'व्हाट्सऐप पर ऑर्डर करें',
     saveAddr: 'यह पता इसी फ़ोन पर सेव करें', guestNote: 'गेस्ट ऑर्डर: आपका ऑर्डर व्हाट्सऐप पर दुकान को जाएगा। ऑर्डर हिस्ट्री और लाइव स्टेटस के लिए साइन इन करें।',
     track: 'ऑर्डर ट्रैक करें', orderPlaced: 'ऑर्डर हो गया', confirmed: 'दुकान ने पक्का किया', packed: 'पैक हो गया', ofd: 'डिलीवरी के लिए निकला', delivered: 'डिलीवर हो गया', cancelled: 'रद्द',
@@ -150,16 +150,29 @@ async function init() {
 }
 
 // ---------- shop hours ----------
+function clock(hm) {
+  const [hr, mn] = String(hm || '00:00').split(':').map(Number);
+  return new Date(2000, 0, 1, hr, mn || 0).toLocaleTimeString(lang === 'hi' ? 'hi-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit' });
+}
+function clockMins(m) { return clock(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); }
+function minsOf(hm) { const [hr, mn] = String(hm || '00:00').split(':').map(Number); return hr * 60 + (mn || 0); }
+function openDays() { return (SHOP.hours && SHOP.hours.days) || [0, 1, 2, 3, 4, 5, 6]; }
 function hoursState() {
   const n = ist(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes();
-  const [oh, om] = SHOP.hours.open.split(':').map(Number), [ch, cm] = SHOP.hours.close.split(':').map(Number);
-  const open = SHOP.hours.days.includes(d) && m >= oh * 60 + om && m < ch * 60 + cm;
-  return { open, closeLabel: new Date(2000, 0, 1, ch, cm).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) };
+  const openM = minsOf(SHOP.hours.open), closeM = minsOf(SHOP.hours.close), days = openDays();
+  const open = days.includes(d) && m >= openM && m < closeM;
+  let openLabel;
+  if (days.includes(d) && m < openM) openLabel = `${t('opens')} ${clock(SHOP.hours.open)}`;
+  else {
+    let k = 1; while (k <= 7 && !days.includes((d + k) % 7)) k++;
+    openLabel = `${k === 1 ? t('opensTomorrow') : t('opens')} ${clock(SHOP.hours.open)}`;
+  }
+  return { open, closeLabel: clock(SHOP.hours.close), openLabel };
 }
 function updateHours() { $$('[data-hours]').forEach(el => renderHoursPill(el)); }
 function renderHoursPill(el) {
   const s = hoursState(); el.textContent = '';
-  el.append(h('span', { class: 'dot ' + (s.open ? 'on' : 'off') }), s.open ? `${t('openNow')} · ${t('closes')} ${s.closeLabel}` : `${t('closedNow')} · ${t('opens')}`);
+  el.append(h('span', { class: 'dot ' + (s.open ? 'on' : 'off') }), s.open ? `${t('openNow')} · ${t('closes')} ${s.closeLabel}` : `${t('closedNow')} · ${s.openLabel}`);
 }
 
 // ---------- cart ----------
@@ -432,7 +445,7 @@ function hoursSec() {
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], today = ist().getDay();
   return h('section', { class: 'sec panel', id: 'hours' }, h('h2', null, t('hours')),
     h('p', { class: 'hours', 'data-hours': '' }),
-    h('ul', { class: 'small', style: null }, days.map((d, i) => h('li', { class: i === today ? 'green' : '' }, `${d}${i === today ? ' (today)' : ''}: ${SHOP.hours.days.includes(i) ? SHOP.hours.open + ' – ' + SHOP.hours.close : 'Closed'}`))),
+    h('ul', { class: 'small', style: null }, days.map((d, i) => h('li', { class: i === today ? 'green' : '' }, `${d}${i === today ? ' (today)' : ''}: ${openDays().includes(i) ? clock(SHOP.hours.open) + ' – ' + clock(SHOP.hours.close) : 'Closed'}`))),
     h('p', { class: 'small', style: null }, SHOP.address),
     h('p', { class: 'small muted' }, `Landline ${SHOP.landline} · Mobile/WhatsApp ${SHOP.phone_display} · ${SHOP.email}`),
     h('div', { class: 'row', style: null }, h('a', { class: 'btn o', href: SHOP.maps_url, target: '_blank', rel: 'noopener noreferrer' }, t('directions')), h('a', { class: 'btn g', href: 'tel:+' + SHOP.phone }, t('call'))));
@@ -479,16 +492,22 @@ function renderSearch(q) {
 
 // ---------- cart ----------
 function slots() {
-  const n = ist(), s = hoursState(), out = [];
+  const n = ist(), s = hoursState(), out = [], days = openDays();
   if (s.open) out.push({ id: 'express', l: '⚡ ' + t('express'), d: t('expressD', { m: SHOP.delivery.express_minutes }) });
-  const [ch] = SHOP.hours.close.split(':').map(Number), [oh] = SHOP.hours.open.split(':').map(Number);
-  if (SHOP.hours.days.includes(n.getDay())) for (let hr = Math.max(oh, n.getHours() + 1); hr < ch && out.length < 5; hr += 2) out.push({ id: 'today-' + hr, l: lang === 'hi' ? 'आज' : 'Today', d: `${fmtH(hr)} – ${fmtH(hr + 2 > ch ? ch : hr + 2)}` });
-  let d = new Date(n); d.setDate(d.getDate() + 1); while (!SHOP.hours.days.includes(d.getDay())) d.setDate(d.getDate() + 1);
-  const dl = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-  [oh, oh + 3, oh + 6].forEach(hr => out.push({ id: 'next-' + d.toISOString().slice(0, 10) + '-' + hr, l: dl, d: `${fmtH(hr)} – ${fmtH(hr + 2)}` }));
+  const openM = minsOf(SHOP.hours.open), closeM = minsOf(SHOP.hours.close);
+  if (days.includes(n.getDay())) {
+    let t0 = Math.ceil(Math.max(openM, n.getHours() * 60 + n.getMinutes() + 60) / 30) * 30;
+    for (; t0 + 30 <= closeM && out.filter(x => String(x.id).startsWith('today')).length < 4; t0 += 120)
+      out.push({ id: 'today-' + t0, l: lang === 'hi' ? 'आज' : 'Today', d: clockMins(t0) + ' – ' + clockMins(Math.min(t0 + 120, closeM)) });
+  }
+  let d = new Date(n); d.setDate(d.getDate() + 1); while (!days.includes(d.getDay())) d.setDate(d.getDate() + 1);
+  const dl = d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  for (let t0 = openM; t0 < closeM; t0 += 180) {
+    const end = Math.min(t0 + 180, closeM);
+    if (end - t0 >= 60) out.push({ id: 'next-' + d.toISOString().slice(0, 10) + '-' + t0, l: dl, d: clockMins(t0) + ' – ' + clockMins(end) });
+  }
   return out;
 }
-function fmtH(hr) { return new Date(2000, 0, 1, hr).toLocaleTimeString('en-IN', { hour: 'numeric' }); }
 function slotLabel() { const s = slots().find(x => x.id === slot) || slots()[0]; slot = s.id; return `${s.l} ${s.d}`; }
 function renderCart() {
   const tt = totals(), ids = Object.keys(cart).filter(id => P.get(id));
@@ -538,7 +557,7 @@ async function renderCheckout() {
   if (sb && user) { const { data } = await sb.from('addresses').select('*').order('is_default', { ascending: false }); saved = data || []; if (!profile) { const r = await sb.from('profiles').select('*').maybeSingle(); profile = r.data; } }
   const def = saved[0] || {};
   const pay = h('fieldset', { class: 'panel' }, h('legend', { class: 'sr' }, t('pay')), h('h2', null, t('pay')),
-    payOpt('cod', t('cod'), t('codD'), true), payOpt('upi_on_delivery', t('upi'), t('upiD') + (placeholder(SHOP.upi_id) ? '' : ` · UPI ID: ${SHOP.upi_id}`)),
+    payOpt('cod', t('cod'), t('codD'), true), payOpt('upi_on_delivery', t('upi'), t('upiD')), payBox(),
     h('label', { class: 'pay dis', 'aria-disabled': 'true' }, h('input', { type: 'radio', name: 'pay', value: 'online', disabled: true }), h('span', null, h('b', null, t('online')), h('span', null, t('onlineD')))));
   const form = h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); placeOrder(form); } },
     h('div', { class: 'panel' }, h('h2', null, '📍 ' + (lang === 'hi' ? 'डिलीवरी का पता' : 'Delivery address')),
@@ -557,6 +576,40 @@ async function renderCheckout() {
     h('p', { class: 'small muted', style: null }, 'By placing the order you agree to our ', h('a', { href: 'terms.html' }, 'terms'), ' and ', h('a', { href: 'refund.html' }, 'refund policy'), '. We never ask for card details.'));
   view(h('h1', { class: 'sec', style: null }, t('checkout')), form);
 }
+function upiLink(amt) {
+  if (placeholder(SHOP.upi_id)) return '';
+  const q = new URLSearchParams({ pa: SHOP.upi_id, pn: SHOP.pay_to || 'GANESH BHANDAR', cu: 'INR' });
+  if (amt > 0) q.set('am', Number(amt).toFixed(2));
+  q.set('tn', 'GB Ganesh Bhandar');
+  return 'upi://pay?' + q.toString();
+}
+function payBox() {
+  const payTo = SHOP.pay_to || 'GANESH BHANDAR';
+  const hasQr = SHOP.upi_qr && !placeholder(SHOP.upi_qr);
+  const vpa = placeholder(SHOP.upi_id) ? '' : SHOP.upi_id;
+  const bankWrap = h('div', { id: 'bankBox', class: 'bankbox' });
+  if (user && sb) loadBank(bankWrap);
+  const box = h('div', { class: 'paybox', id: 'upiPayBox', hidden: true },
+    h('p', { class: 'b' }, t('payTo') + ' ' + payTo),
+    hasQr ? h('img', { class: 'upi-qr', src: SHOP.upi_qr, width: 220, height: 220, alt: 'UPI QR – ' + payTo, onerror: function () { this.hidden = true; } }) : null,
+    vpa ? h('a', { class: 'btn g full', id: 'upiAppBtn', href: upiLink(totals().total) }, t('payApp')) : null,
+    vpa ? h('p', { class: 'sm mut' }, 'UPI: ', h('b', null, vpa), ' ', h('button', { type: 'button', class: 'btn sm o', onclick: ev => { ev.preventDefault(); copy(vpa); } }, lang === 'hi' ? 'कॉपी' : 'Copy')) : null,
+    bankWrap,
+    field('c-utr', t('utr'), { maxlength: 22, autocapitalize: 'characters', placeholder: 'e.g. 123456789012' }),
+    h('p', { class: 'sm mut' }, t('utrH')));
+  queueMicrotask(() => {
+    $$('input[name=pay]').forEach(r => r.addEventListener('change', () => { box.hidden = r.form.pay.value !== 'upi_on_delivery'; }));
+  });
+  return box;
+}
+async function loadBank(el) {
+  try {
+    const { data, error } = await sb.rpc('shop_bank');
+    if (error || !data || !data.account_no) return;
+    const row = (k, v) => v ? h('p', { class: 'bankline' }, h('span', null, k), h('b', null, v), h('button', { type: 'button', class: 'btn sm o', onclick: ev => { ev.preventDefault(); copy(v); } }, lang === 'hi' ? 'कॉपी' : 'Copy')) : null;
+    el.append(h('p', { class: 'sm b' }, t('bankTransfer')), row(t('payTo'), data.pay_to || data.account_name), row(t('bankName'), data.bank_name), row(t('acNo'), data.account_no), row('IFSC', data.ifsc));
+  } catch (e) {}
+}
 function payOpt(v, l, d, checked) { return h('label', { class: 'pay' }, h('input', { type: 'radio', name: 'pay', value: v, checked: !!checked }), h('span', null, h('b', null, l), h('span', null, d))); }
 function err(id, msg) { const e = $('#' + id + '-err'); if (e) e.textContent = msg || ''; const i = $('#' + id); if (i) i.setAttribute('aria-invalid', msg ? 'true' : 'false'); return !msg; }
 async function placeOrder(form) {
@@ -573,24 +626,26 @@ async function placeOrder(form) {
   if (!ok) { const f = form.querySelector('[aria-invalid=true]'); if (f) f.focus(); return; }
   if (!['cod', 'upi_on_delivery'].includes(payment)) return;
   const tt = totals(), sLabel = slotLabel();
+  const pref = payment === 'upi_on_delivery' ? (($('#c-utr') && $('#c-utr').value) || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() : '';
+  if (pref && (pref.length < 6 || pref.length > 22)) { err('c-utr', 'Enter a valid UTR (6–22 letters or digits), or leave it blank'); $('#c-utr').focus(); return; }
   if ($('#c-save') && $('#c-save').checked) store.set('addr', { name, phone, line1, landmark: lm, pin, area }); else if ($('#c-save')) store.del('addr');
   placing = true; const btn = $('#placeBtn'); btn.disabled = true; btn.textContent = '…';
   const items = Object.entries(cart).filter(([id]) => P.get(id)).map(([id, qty]) => ({ id, qty }));
   let order;
   try {
     if (sb && user) {
-      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes, p_points: window.GBX ? GBX.pointsToUse() : 0 });
+      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes, p_points: window.GBX ? GBX.pointsToUse() : 0, p_payment_ref: pref });
       if (error) throw new Error(error.message);
       order = { no: data.order_no, at: data.created_at, items: data.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(data.total), live: true, payment, slot: sLabel };
     } else {
       const no = 'GB' + ist().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-      order = { no, at: new Date().toISOString(), items: items.map(i => ({ id: i.id, qty: i.qty, price: P.get(i.id).price, name: P.get(i.id).name })), total: tt.total, live: false, payment, slot: sLabel };
+      order = { no, at: new Date().toISOString(), items: items.map(i => ({ id: i.id, qty: i.qty, price: P.get(i.id).price, name: P.get(i.id).name })), total: tt.total, live: false, payment, slot: sLabel, payment_ref: pref };
     }
   } catch (e) { placing = false; btn.disabled = false; btn.textContent = t('place'); toast(e.message || 'Could not place order. Try WhatsApp.'); return; }
   const msg = [`🛒 *New order ${order.no}* · ${SHOP.name}`, '',
     ...order.items.map((i, n) => `${n + 1}. ${i.name} (${P.get(i.id) ? P.get(i.id).size : ''}) x ${i.qty} = ${rs(i.price * i.qty)}`), '',
     `Item total: ${rs(tt.item)}`, `Delivery: ${tt.fee ? rs(tt.fee) : 'FREE'}`, tt.disc ? `Coupon ${coupon}: -${rs(tt.disc)}` : null, `*To pay: ${rs(order.total)}*`,
-    `Payment: ${payment === 'cod' ? 'Cash on Delivery' : 'UPI on delivery'}`, `Slot: ${sLabel}`, '',
+    `Payment: ${payment === 'cod' ? 'Cash on Delivery' : 'UPI'}`, pref ? `UTR / UPI ref: ${pref}` : (payment === 'upi_on_delivery' ? 'UTR: (will pay at the door or send later)' : null), `Slot: ${sLabel}`, '',
     `Name: ${name}`, `Phone: ${phone}`, `Address: ${line1}${lm ? ', ' + lm : ''}, ${area}, ${pin}`, notes ? `Note: ${notes}` : null].filter(x => x != null).join('\n');
   const orders = store.get('orders', []); orders.unshift(order); store.set('orders', orders.slice(0, 30));
   store.set('lastOrderAt', Date.now());

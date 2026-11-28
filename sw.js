@@ -1,5 +1,5 @@
 /* Ganesh Bhandar service worker: app shell cache-first, data network-first. Never caches Supabase/API calls. */
-const V = 'gb-shop-v4';
+const V = 'gb-shop-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'features.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'img/photo/hero-720.webp', 'img/photo/story-720.webp', 'privacy.html', 'terms.html', 'refund.html', 'policy.js'];
 const DATA = /\/(products|shop|backend)\.json$/;
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
