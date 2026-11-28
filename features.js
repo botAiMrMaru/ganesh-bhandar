@@ -15,6 +15,7 @@ const HI = { 'आटा': 'atta', 'आटे': 'atta', 'चावल': 'rice', '
   'माचिस': 'machis', 'मसाला': 'masala', 'नमकीन': 'namkeen', 'भुजिया': 'bhujia', 'किलो': 'kg', 'लीटर': 'l', 'पैकेट': 'packet', 'ग्राम': 'g', 'एक': '1', 'दो': '2', 'तीन': '3',
   'चार': '4', 'पांच': '5', 'पाँच': '5', 'मसूर': 'masoor', 'अरहर': 'rehad', 'पापड़': 'papad', 'अचार': 'achar', 'शहद': 'honey', 'कॉफी': 'coffee', 'डिटर्जेंट': 'surf', 'पूजा': 'puja' };
 const latin = s => String(s || '').split(/\s+/).map(w => HI[w] || w).join(' ');
+const openDate = d => { const days = S.openDays(); for (let i = 0; i < 7 && !days.includes(d.getDay()); i++) d.setDate(d.getDate() + 1); return d; };
 const vib = n => { try { navigator.vibrate && navigator.vibrate(n || 8); } catch (e) {} };
 function addItems(list) {
   let n = 0; const c = S.cart;
@@ -276,7 +277,7 @@ async function renderSubs(parts) {
     error ? h('p', { class: 'err' }, error.message) : null,
     subs.map(s => h('div', { class: 'panel fade-in' },
       h('div', { class: 'bar' }, h('b', null, s.title), h('span', { class: 'pill ' + (s.active ? 'o' : '') }, s.active ? tr('Active', 'चालू') : tr('Paused', 'रुका'))),
-      h('p', { class: 'small' }, `${tr('Every month on day', 'हर महीने तारीख़')} ${s.day_of_month} · ${s.slot} · ${tr('next', 'अगली')}: ${new Date(s.next_date + 'T00:00:00').toLocaleDateString('en-IN', { dateStyle: 'medium' })}`),
+      h('p', { class: 'small' }, `${tr('Every month on day', 'हर महीने तारीख़')} ${s.day_of_month} · ${s.slot} · ${tr('next', 'अगली')}: ${openDate(new Date(s.next_date + 'T00:00:00')).toLocaleDateString('en-IN', { dateStyle: 'medium' })}`),
       h('p', { class: 'small muted' }, s.items.map(i => (S.P.get(i.id) ? S.P.get(i.id).name : i.id) + ' × ' + i.qty).join(', ')),
       h('p', { class: 'small' }, h('b', null, tr('About ', 'लगभग ') + rs(total(s.items.map(i => [i.id, i.qty])))), s.last_order_no ? ' · ' + tr('last order ', 'पिछला ऑर्डर ') + s.last_order_no : ''),
       h('div', { class: 'row' },
@@ -312,6 +313,7 @@ async function renderSubNew() {
     h('p', { class: 'small muted' }, `${src.length} ${tr('items', 'आइटम')} · ${tr('about', 'लगभग')} ${rs(total(src))} · ${tr('from your monthly list', 'मासिक लिस्ट से')}`),
     S.field('s-title', tr('Name for this list', 'लिस्ट का नाम'), { maxlength: 40, value: tr('Monthly ration', 'मासिक राशन') }),
     h('label', { class: 'f', for: 's-day' }, tr('Deliver every month on date', 'हर महीने इस तारीख़ को')), day,
+    h('p', { class: 'small muted' }, tr('We are closed on Sundays: a Sunday delivery moves to Monday. Slots are 9:30 AM–8:30 PM.', 'रविवार को दुकान बंद रहती है: रविवार की डिलीवरी सोमवार को होगी। समय 9:30–8:30।')),
     h('label', { class: 'f', for: 's-slot' }, tr('Time slot', 'समय')), slot,
     S.field('s-name', tr('Name', 'नाम'), { maxlength: 60, value: prof.full_name || '' }),
     S.field('s-phone', tr('Mobile', 'मोबाइल'), { type: 'tel', inputmode: 'numeric', maxlength: 10, value: prof.phone || '' }),
@@ -472,6 +474,6 @@ function afterInit() {
 window.GBX = {
   routes: { about: renderAbout, kits: renderKits, recipes: renderRecipes, list: renderList, monthly: renderMonthly, subs: renderSubs, rewards: renderRewards, khata: renderKhata, alerts: renderAlerts, share: renderShare },
   nav: { subs: 'account', rewards: 'account', khata: 'account', alerts: 'account', monthly: 'orders' },
-  homeTop, homeMid, cardExtra, cartTools, pointsBox, pointsToUse: () => ptsChoice, shareStatusBtn, accountLinks, afterInit
+  homeTop, homeMid, cardExtra, cartTools, pointsBox, pointsToUse: () => ptsChoice, shareStatusBtn, accountLinks, afterInit, parseLine, allOrders, addItems, recipeCard
 };
 })();

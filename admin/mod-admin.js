@@ -2,9 +2,9 @@
 'use strict';
 (() => {
 const { h, rs, today, fdt, toast, S, can, dialog, confirmDlg, form, table, panel, pill, reg, get, download, clean } = GB;
-const AREAS = ['inventory', 'purchases', 'pos', 'sales', 'crm', 'payments', 'accounts', 'reports', 'orders', 'import', 'audit', 'staff'];
-const AREA_TXT = { inventory: 'Stock & items', purchases: 'Suppliers & POs', pos: 'POS billing', sales: 'Bills', crm: 'Customers & udhaar', payments: 'Payments', accounts: 'Expenses, daybook, settings', reports: 'Reports & profit', orders: 'Online orders', import: 'Tally import', audit: 'Audit log', staff: 'Staff & roles' };
-const ROLE_TXT = { owner: 'Owner (everything)', manager: 'Manager (all except staff)', cashier: 'Cashier (POS, bills, customers, payments, orders)', stock: 'Stock keeper (items, purchases, orders)' };
+const AREAS = ['inventory', 'purchases', 'pos', 'sales', 'crm', 'payments', 'accounts', 'reports', 'orders', 'import', 'audit', 'staff', 'delivery'];
+const AREA_TXT = { inventory: 'Stock & items', purchases: 'Suppliers & POs', pos: 'POS billing', sales: 'Bills', crm: 'Customers & udhaar', payments: 'Payments', accounts: 'Expenses, daybook, settings', reports: 'Reports & profit', orders: 'Online orders', import: 'Tally import', audit: 'Audit log', staff: 'Staff & roles', delivery: 'Delivery view (own orders only)' };
+const ROLE_TXT = { owner: 'Owner (everything)', manager: 'Manager (all except staff)', cashier: 'Cashier (POS, bills, customers, payments, orders)', stock: 'Stock keeper (items, purchases, orders)', delivery: 'Delivery boy (sees only the orders assigned to them; can mark out for delivery / delivered)' };
 
 reg({ id: 'staff', title: 'Staff & roles', group: 'Admin', perm: 'staff', icon: '🔐', async render(v) {
   const list = await S.db.rpc('staff_list', {});
@@ -36,7 +36,17 @@ reg({ id: 'settings', title: 'Settings & coupons', group: 'Admin', perm: 'accoun
   const del = (await GB.settings('delivery')) || Object.assign({ fee: 25, free_above: 299, min_order: 99 }, (S.shop && S.shop.delivery) || {});
   const fg = form([{ k: 'scheme', label: 'GST scheme', type: 'select', opts: [['composition', 'Composition (Bill of Supply, no tax on bill)'], ['regular', 'Regular (Tax Invoice with CGST/SGST)']] }, { k: 'composition_rate', label: 'Composition rate % (on turnover)', type: 'number', min: 0, step: 0.25 }], gst);
   const fd2 = form([{ k: 'fee', label: 'Delivery fee ₹', type: 'number', min: 0 }, { k: 'free_above', label: 'Free delivery above ₹', type: 'number', min: 0 }, { k: 'min_order', label: 'Minimum order ₹', type: 'number', min: 0 }], del);
-  const save = (key, f) => async () => { try { const o = f.read(); await S.db.upsert('settings', [{ key, value: o }]); GB.cache.settings = null; toast('Saved'); } catch (e) { toast(e.message); } };
+  const save = (key, f, keep) => async () => { try { const o = Object.assign({}, keep || {}, f.read()); await S.db.upsert('settings', [{ key, value: o }]); GB.cache.settings = null; toast('Saved'); } catch (e) { toast(e.message); } };
+  const biz = Object.assign({ gstin: '' }, (await GB.settings('business')) || {});
+  const fbz = form([{ k: 'gstin', label: 'GSTIN (leave empty if you have none; it is then not shown anywhere)', max: 15, ph: '19ABCDE1234F1Z5', re: /^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z])?$/, reMsg: 'Enter the 15-character GSTIN or leave empty' }], biz);
+  const saveBiz = async () => { try { const o = fbz.read(); o.gstin = String(o.gstin || '').toUpperCase().replace(/\s/g, ''); await S.db.upsert('settings', [{ key: 'business', value: o }]); GB.cache.settings = null; toast(o.gstin ? 'GSTIN saved (it will print on bills)' : 'No GSTIN: nothing is printed on bills or shown on the website'); } catch (e) { toast(e.message); } };
+  const areaTxt = (Array.isArray(del.areas) ? del.areas : []).map(a => [a.name, a.fee, a.free_above, a.min_order, a.lat, a.lon, a.radius_km].join(' | ')).join('\n');
+  const fa = form([{ k: 'areas', label: 'One area per line: Name | fee ₹ | free above ₹ | minimum order ₹ | latitude | longitude | radius km', type: 'textarea', max: 2500, wide: true }], { areas: areaTxt });
+  const saveAreas = async () => { try {
+    const list = String(fa.read().areas || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(c => c[0]).slice(0, 40).map(c => { const n = x => (x === '' || x == null || isNaN(Number(x)) ? null : Number(x)); const a = { name: clean(c[0], 40) };
+      [['fee', 1], ['free_above', 2], ['min_order', 3], ['lat', 4], ['lon', 5], ['radius_km', 6]].forEach(([k, i]) => { const v = n(c[i]); if (v != null) { if (v < 0) throw new Error(a.name + ': numbers cannot be negative'); a[k] = v; } });
+      if (a.lat != null && (a.lat < 5 || a.lat > 38 || a.lon == null)) throw new Error(a.name + ': check latitude and longitude'); return a; });
+    const cur = (await GB.settings('delivery')) || {}; await S.db.upsert('settings', [{ key: 'delivery', value: Object.assign({}, cur, { areas: list }) }]); GB.cache.settings = null; toast(`Saved ${list.length} delivery areas`); } catch (e) { toast(e.message); } };
   const coupons = await get('coupons');
   const loy = Object.assign({ on: true, points_per_100: 1, rupee_per_point: 1, min_redeem: 50, max_redeem_pct: 10, referral_bonus: 50 }, (await GB.settings('loyalty')) || {});
   const fl = form([{ k: 'on', label: 'GB Points on', type: 'check' }, { k: 'points_per_100', label: 'Points per ₹100 (delivered orders)', type: 'number', min: 0 }, { k: 'rupee_per_point', label: '₹ value of 1 point', type: 'number', min: 0 },
@@ -49,8 +59,10 @@ reg({ id: 'settings', title: 'Settings & coupons', group: 'Admin', perm: 'accoun
   const cform = async c => { const f = form([{ k: 'code', label: 'Code (A-Z, 0-9)', req: true, max: 15, re: /^[A-Z0-9]{3,15}$/, reMsg: '3-15 capital letters/numbers' }, { k: 'type', label: 'Type', type: 'select', opts: [['flat', '₹ off'], ['pct', '% off']] },
     { k: 'value', label: 'Value', type: 'number', req: true, min: 0.01 }, { k: 'min_total', label: 'Min cart ₹', type: 'number', min: 0 }, { k: 'max_off', label: 'Max discount ₹ (for %)', type: 'number', min: 0 }, { k: 'active', label: 'Active', type: 'check', val: true }], c || { active: true });
     if (await dialog(c ? 'Edit coupon' : 'New coupon', f, [['Cancel', 'ghost', null], ...(c ? [['Delete', 'red', async () => { if (!await confirmDlg('Delete coupon?', c.code)) return false; await S.db.remove('coupons', c.code); }]] : []), ['Save', '', async () => { const o = f.read(); o.code = String(o.code).toUpperCase(); if (o.type === 'pct' && o.value > 90) throw new Error('Max 90%'); await S.db.upsert('coupons', [o]); }]])) location.hash = '#/settings?r=' + Date.now(); };
-  v.append(panel('GST', fg, h('p', { class: 'mut sm' }, 'Your shop GSTIN from the website file: ' + ((S.shop && S.shop.gstin) || '—') + '. Composition dealers must print “Bill of Supply” and cannot collect tax.'), h('button', { class: 'btn', type: 'button', onclick: save('gst', fg) }, 'Save GST')),
-    panel('Delivery', fd2, h('button', { class: 'btn', type: 'button', onclick: save('delivery', fd2) }, 'Save delivery')),
+  v.append(panel('GSTIN (optional)', fbz, h('p', { class: 'mut sm' }, 'No GSTIN is printed on bills or shown on the website unless you enter one here.'), h('button', { class: 'btn', type: 'button', onclick: saveBiz }, 'Save GSTIN')),
+    panel('GST scheme', fg, h('p', { class: 'mut sm' }, 'Composition dealers must print “Bill of Supply” and cannot collect tax.'), h('button', { class: 'btn', type: 'button', onclick: save('gst', fg) }, 'Save GST scheme')),
+    panel('Delivery (default for all areas)', fd2, h('button', { class: 'btn', type: 'button', onclick: save('delivery', fd2, del) }, 'Save delivery')),
+    panel('Delivery areas: fee, free-delivery limit and map position', fa, h('p', { class: 'mut sm' }, 'Each area can have its own fee, free-above limit and minimum order. Latitude/longitude/radius place the area on the map so “Use my location” can find it (the starting values are approximate: check them and adjust). Leave a number empty to use the default above.'), h('button', { class: 'btn', type: 'button', onclick: saveAreas }, 'Save areas')),
     panel('GB Points & referrals', fl, h('p', { class: 'sm mut' }, 'Tiers: Silver (0), Gold (300 lifetime points, 1.25×), Platinum (1000, 1.5×). Points are given only when an order is delivered.'), h('button', { class: 'btn', type: 'button', onclick: saveLoy }, 'Save points')),
     panel('Delivery riders', fr, h('button', { class: 'btn', type: 'button', onclick: saveRid }, 'Save riders')),
     await bankPanel(),
@@ -66,14 +78,19 @@ reg({ id: 'audit', title: 'Audit log', group: 'Admin', perm: 'audit', icon: '�
 } });
 
 reg({ id: 'backup', title: 'Backup & export', group: 'Data', perm: 'accounts', icon: '💾', async render(v) {
-  const T = ['items', 'batches', 'customers', 'ledger', 'suppliers', 'purchase_orders', 'invoices', 'payments', 'expenses', 'coupons', 'settings', 'orders', 'import_log'];
+  const T = ['items', 'batches', 'customers', 'ledger', 'suppliers', 'purchase_orders', 'invoices', 'payments', 'expenses', 'coupons', 'settings', 'orders', 'import_log', 'kits', 'banners', 'branches', 'subscriptions'];
   const exp = async () => { const o = { app: 'ganesh-bhandar-backoffice', at: new Date().toISOString(), mode: S.db.mode, tables: {} }; for (const t of T) { try { o.tables[t] = await get(t); } catch (e) { o.tables[t] = { error: e.message }; } }
     download(new Blob([JSON.stringify(o)], { type: 'application/json' }), `gb-backup-${today()}.json`); toast('Backup downloaded. Keep it private.'); };
   const restore = h('input', { type: 'file', accept: '.json', hidden: true, onchange: async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 20e6) return toast('Too big');
     let o; try { o = JSON.parse(await f.text()); } catch (x) { return toast('Not a backup file'); } if (o.app !== 'ganesh-bhandar-backoffice' || !o.tables) return toast('Not a Ganesh Bhandar backup');
     if (!await confirmDlg('Restore backup?', 'This replaces the data on this device with the backup from ' + fdt(o.at) + '.')) return;
     const clean2 = {}; for (const t of T) if (Array.isArray(o.tables[t])) clean2[t] = o.tables[t]; S.db.importAll(clean2); toast('Restored'); location.hash = '#/dash'; } });
-  v.append(panel('Backup', h('p', { class: 'sm' }, 'Download all shop data as one private file. Every table can also be exported to CSV/Excel from its own page.'), h('button', { class: 'btn', type: 'button', onclick: exp }, 'Download backup (.json)')),
+  const expX = async () => { const X = await GB.loadLib('xlsx'), wb = X.utils.book_new(), cell = x => (x == null ? '' : typeof x === 'object' ? JSON.stringify(x).slice(0, 32000) : typeof x === 'string' ? x.slice(0, 32000) : x);
+    for (const t of T) { let rows = []; try { rows = await get(t); } catch (e) { continue; } if (!rows.length) continue; const keys = Array.from(new Set(rows.flatMap(r => Object.keys(r))));
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([keys].concat(rows.map(r => keys.map(k => cell(r[k]))))), t.slice(0, 30)); }
+    download(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `gb-backup-${today()}.xlsx`); toast('Excel backup downloaded. Keep it private.'); };
+  GB.backupJSON = exp; GB.backupXLSX = expX;
+  v.append(panel('Backup', h('p', { class: 'sm' }, 'One tap: download all shop data (items, customers, bills, orders, kits, settings…) as one private file. Every table can also be exported to CSV/Excel from its own page.'), h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: exp }, 'Download backup (.json)'), h('button', { class: 'btn o', type: 'button', onclick: expX }, 'Download backup (.xlsx)'))),
     S.db.mode === 'local' ? panel('Restore (this device)', restore, h('button', { class: 'btn o', type: 'button', onclick: () => restore.click() }, 'Restore from backup…'),
       h('button', { class: 'btn red', type: 'button', onclick: async () => { if (await confirmDlg('Erase all local data?', 'Download a backup first. This cannot be undone.')) { S.db.wipe(); location.reload(); } } }, 'Erase local data')) : null);
 } });

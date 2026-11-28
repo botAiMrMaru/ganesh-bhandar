@@ -48,12 +48,13 @@ GB.buySuggest = async (items, inv, orders) => {
   const sold = {}, bysku = new Map(items.map(i => [i.sku, i]));
   inv.forEach(b => (b.items || []).forEach(l => { if (l.item_id) sold[l.item_id] = (sold[l.item_id] || 0) + Number(l.qty || 0); }));
   orders.filter(o => o.status !== 'cancelled' && !o.stock_deducted).forEach(o => (o.items || []).forEach(l => { const it = bysku.get(l.id); if (it) sold[it.id] = (sold[it.id] || 0) + Number(l.qty || 0); }));
-  const rows = items.filter(i => i.active !== false && i.track_stock).map(i => { const st = Number(i.stock_qty) || 0, s30 = sold[i.id] || 0, rl = Number(i.reorder_level) || 0;
-    const need = Math.ceil(Math.max(rl * 2 - st, s30 - st, 0)); return Object.assign({}, i, { sold30: s30, need, est: need * Number(i.cost_price || 0), flag: st <= rl || st < s30 / 2 }); }).filter(i => i.flag && i.need > 0).sort((a, b) => b.sold30 - a.sold30);
+  const rows = items.filter(i => i.active !== false && i.track_stock).map(i => { const st = Number(i.stock_qty) || 0, s30 = sold[i.id] || 0, rl = Number(i.reorder_level) || 0, rate = s30 / 30;
+    const left = rate > 0 ? st / rate : null, need = Math.ceil(Math.max(rl * 2 - st, rate * 21 - st, 0)); // target: 3 weeks of cover
+    return Object.assign({}, i, { sold30: s30, rate: Math.round(rate * 100) / 100, daysLeft: left == null ? null : Math.round(left), need, est: need * Number(i.cost_price || i.purchase_price || 0), flag: st <= rl || (left != null && left < 10) }); }).filter(i => i.flag && i.need > 0).sort((a, b) => (a.daysLeft == null ? 999 : a.daysLeft) - (b.daysLeft == null ? 999 : b.daysLeft));
   const tot = rows.reduce((s, r) => s + r.est, 0);
   const text = rows.map(r => `${r.name} – ${num(r.need)} ${r.unit || ''}`).join('\n');
-  await dialog('Purchase suggestions', [h('p', { class: 'sm mut' }, 'Suggested to buy = enough for about one month of last-30-day sales, or twice the reorder level. Only items with “track stock” on are checked.'),
-    table([{ k: 'name', label: 'Item' }, { k: 'stock_qty', label: 'Stock', num: true }, { k: 'reorder_level', label: 'Reorder at', num: true }, { k: 'sold30', label: 'Sold 30d', num: true }, { k: 'need', label: 'Buy', num: true }, { k: 'est', label: 'Est. cost', num: true, money: true }],
+  await dialog('Purchase suggestions', [h('p', { class: 'sm mut' }, 'Smart restock: from the last 30 days of sales we work out how many sell per day and how many days your stock will last. Suggested to buy = enough for about 3 weeks, or twice the reorder level. Shown when stock is at the reorder level or will run out within 10 days. Only items with “track stock” on are checked.'),
+    table([{ k: 'name', label: 'Item' }, { k: 'stock_qty', label: 'Stock', num: true }, { k: 'reorder_level', label: 'Reorder at', num: true }, { k: 'sold30', label: 'Sold 30d', num: true }, { k: 'rate', label: 'Per day', num: true }, { k: 'daysLeft', label: 'Days left', num: true }, { k: 'need', label: 'Buy', num: true }, { k: 'est', label: 'Est. cost', num: true, money: true }],
       rows, { name: 'purchase-suggestions', empty: 'Nothing to buy right now. (Turn on “track stock” for items to get suggestions.)' }), rows.length ? h('p', { class: 'b' }, 'Estimated cost: ' + rs(tot)) : null],
     [['Close', 'ghost', null], ...(rows.length ? [['Copy list', 'o', () => { navigator.clipboard.writeText(text).then(() => toast('List copied'), () => {}); return false; }]] : [])]);
 };
@@ -109,7 +110,7 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
       v.append(table([
         { k: 'order_no', label: 'Order' }, { k: 'created_at', label: 'Time', v: o => fdt(o.created_at) }, { k: 'name', label: 'Customer' }, { k: 'phone', label: 'Phone' },
         { k: 'area', label: 'Area', v: o => (o.address || {}).area || '' }, { k: 'n', label: 'Items', num: true, v: o => (o.items || []).length }, { k: 'total', label: 'Total', num: true, money: true, v: o => Number(o.total) },
-        { k: 'payment', label: 'Pay', v: o => o.payment === 'cod' ? 'COD' : 'UPI on delivery' }, { k: 'slot', label: 'Slot' }, { k: 'rider', label: 'Rider' },
+        { k: 'payment', label: 'Pay', v: o => o.payment === 'cod' ? 'COD' : 'UPI on delivery' }, { k: 'slot', label: 'Slot' }, { k: 'rider', label: 'Rider' }, { k: 'rating', label: 'Rating', v: o => o.rating ? '★'.repeat(o.rating) : '' },
         { k: 'status', label: 'Status', render: o => pill(OST[o.status][0], OST[o.status][1]) }, { k: 'act', label: 'Action', noexport: true, render: act }
       ], orders, { name: 'online-orders', onrow: showOrder, empty: 'No online orders yet.' }));
     }
@@ -122,14 +123,18 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
   }
 
   async function assign(o) {
-    const opts = [['', '— none —']].concat(riders.map(r => [r.name, r.name + (r.phone ? ' · ' + r.phone : '')]));
-    const f = form([{ k: 'rider', label: 'Delivery rider', type: 'select', opts: opts.some(x => x[0] === o.rider) || !o.rider ? opts : opts.concat([[o.rider, o.rider]]) }, { k: 'other', label: 'Or type a name', max: 80 }], { rider: o.rider || '' });
-    if (await dialog('Assign ' + o.order_no, f, [['Cancel', 'ghost', null], ['Save', '', async () => { const x = f.read(); await S.db.rpc('set_order_rider', { p_order_no: o.order_no, p_rider: x.other || x.rider || '' }); toast('Rider saved'); }]])) draw();
+    let staff = []; if (S.db.mode === 'cloud') { try { staff = (await S.db.rpc('delivery_staff', {})) || []; } catch (e) { staff = []; } }
+    const opts = [['', '— none —']].concat(staff.map(r => ['u:' + r.user_id, '📱 ' + r.name + ' (has delivery login)'])).concat(riders.map(r => [r.name, r.name + (r.phone ? ' · ' + r.phone : '')]));
+    const f = form([{ k: 'rider', label: 'Delivery rider', type: 'select', opts: opts.some(x => x[0] === o.rider) || !o.rider ? opts : opts.concat([[o.rider, o.rider]]) }, { k: 'other', label: 'Or type a name', max: 80 }], { rider: o.rider_user ? 'u:' + o.rider_user : (o.rider || '') });
+    if (await dialog('Assign ' + o.order_no, [f, staff.length ? h('p', { class: 'sm mut' }, 'Riders marked 📱 see this order on their own phone (Delivery page) and can mark it out for delivery / delivered.') : null], [['Cancel', 'ghost', null], ['Save', '', async () => { const x = f.read();
+      if (!x.other && String(x.rider).startsWith('u:')) await S.db.rpc('assign_order_rider', { p_order_no: o.order_no, p_user: String(x.rider).slice(2) });
+      else { if (S.db.mode === 'cloud') { try { await S.db.rpc('assign_order_rider', { p_order_no: o.order_no, p_user: null }); } catch (e) { } } await S.db.rpc('set_order_rider', { p_order_no: o.order_no, p_rider: x.other || x.rider || '' }); }
+      toast('Rider saved'); }]])) draw();
   }
   async function showOrder(o) {
     const a = o.address || {};
     await dialog('Order ' + o.order_no, [h('p', null, `${o.name} · `, h('a', { href: 'tel:+91' + o.phone }, o.phone)), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
-      o.rider ? h('p', null, '🛵 ' + o.rider) : null, payMark(o), o.payment_ref ? h('p', null, 'UTR / UPI ref: ', h('b', null, o.payment_ref)) : (o.payment !== 'cod' ? h('p', { class: 'mut' }, 'No UTR entered yet.') : null),
+      o.rider ? h('p', null, '🛵 ' + o.rider) : null, o.kit_discount > 0 ? h('p', { class: 'green' }, 'Kit discount ' + rs(o.kit_discount)) : null, o.rating ? h('p', null, h('b', null, 'Customer rating: ' + '★'.repeat(o.rating) + '☆'.repeat(5 - o.rating)), o.feedback ? ' “' + o.feedback + '”' : '') : null, payMark(o), o.payment_ref ? h('p', null, 'UTR / UPI ref: ', h('b', null, o.payment_ref)) : (o.payment !== 'cod' ? h('p', { class: 'mut' }, 'No UTR entered yet.') : null),
       table([{ k: 'name', label: 'Item' }, { k: 'size', label: 'Size' }, { k: 'qty', label: 'Qty', num: true }, { k: 'price', label: 'Rate', num: true, money: true }], o.items || [], { name: 'order-' + o.order_no }),
       h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)}${o.points_used ? ` (incl. ${o.points_used} GB Points)` : ''} = ${rs(o.total)}`),
       h('p', { class: 'sm mut' }, o.stock_deducted ? 'Stock was reduced when this order was placed (returns to stock if cancelled).' : '')],
@@ -241,12 +246,13 @@ reg({ id: 'bills', title: 'Bills / invoices', group: 'Sales', perm: 'sales', ico
 
 // ---------------- PDF: Tax Invoice or Bill of Supply ----------------
 async function pdf(inv) {
-  const { jsPDF } = await loadLib('pdf'); const s = S.shop, g = (await GB.settings('gst')) || { scheme: 'composition' };
+  const { jsPDF } = await loadLib('pdf'); const s = S.shop, g = (await GB.settings('gst')) || { scheme: 'composition' }, gstin = String(((await GB.settings('business')) || {}).gstin || '').trim();
   const doc = new jsPDF({ unit: 'mm', format: 'a4' }), R = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const comp = g.scheme !== 'regular'; let y = 14;
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(s.name, 14, y); doc.setFontSize(11); doc.text(comp ? 'BILL OF SUPPLY' : 'TAX INVOICE', 196, y, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(s.name, 14, y); doc.setFontSize(11); doc.text(!gstin ? 'BILL' : comp ? 'BILL OF SUPPLY' : 'TAX INVOICE', 196, y, { align: 'right' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); y += 5; doc.text(doc.splitTextToSize(s.address, 120), 14, y); y += 8;
-  doc.text(`Ph: ${s.landline} / ${s.phone_display}  ·  ${s.email}`, 14, y); y += 4; doc.text(`GSTIN: ${s.gstin}${comp ? '  (Composition taxable person)' : ''}  ·  State: West Bengal (19)`, 14, y);
+  doc.text(`Ph/WhatsApp: ${s.phone_display}${s.alt_phone_display ? ' / ' + s.alt_phone_display : ''}  ·  Landline ${s.landline}  ·  ${s.email}`, 14, y);
+  if (gstin) { y += 4; doc.text(`GSTIN: ${gstin}${comp ? '  (Composition taxable person)' : ''}  ·  State: West Bengal (19)`, 14, y); }
   doc.setFontSize(9); doc.text(`Bill No: ${inv.inv_no}`, 196, 20, { align: 'right' }); doc.text(`Date: ${fdt(inv.at)}`, 196, 25, { align: 'right' }); doc.text(`Payment: ${inv.payment_mode.toUpperCase()}`, 196, 30, { align: 'right' });
   y += 5; doc.line(14, y, 196, y); y += 5; doc.setFont('helvetica', 'bold'); doc.text('Billed to:', 14, y); doc.setFont('helvetica', 'normal');
   doc.text(`${inv.customer_name}${inv.customer_phone ? '  ·  ' + inv.customer_phone : ''}${inv.customer_gstin ? '  ·  GSTIN ' + inv.customer_gstin : ''}`, 33, y); y += 6;

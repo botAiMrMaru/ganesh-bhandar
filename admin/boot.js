@@ -70,8 +70,9 @@ function start() {
   $('#gate').hidden = true; $('#app').hidden = false;
   $('#whoami').textContent = (S.user.email || '') + ' · ' + S.role;
   $('#modeTag').textContent = S.db.mode === 'cloud' ? 'Cloud' : 'Local mode';
-  const nav = $('#nav'); let grp = ''; const GO = ['Overview', 'Sales', 'Stock', 'Customers', 'Accounts', 'Data', 'Admin']; mods.sort((a, b) => GO.indexOf(a.group) - GO.indexOf(b.group));
-  mods.filter(m => !m.perm || GB.can(m.perm)).forEach(m => { if (m.group !== grp) { grp = m.group; nav.append(h('div', { class: 'grp' }, grp)); } nav.append(h('a', { href: '#/' + m.id, 'data-id': m.id }, h('span', { 'aria-hidden': 'true' }, m.icon), m.title)); });
+  const nav = $('#nav'); let grp = ''; const visible = GB.visibleMods = () => (S.role === 'delivery' ? mods.filter(m => m.perm === 'delivery') : mods.filter(m => !m.perm || GB.can(m.perm)));
+  const GO = ['Overview', 'Sales', 'Stock', 'Customers', 'Accounts', 'Data', 'Admin']; mods.sort((a, b) => GO.indexOf(a.group) - GO.indexOf(b.group));
+  visible().forEach(m => { if (m.group !== grp) { grp = m.group; nav.append(h('div', { class: 'grp' }, grp)); } nav.append(h('a', { href: '#/' + m.id, 'data-id': m.id }, h('span', { 'aria-hidden': 'true' }, m.icon), m.title)); });
   $('#menuBtn').addEventListener('click', () => $('#side').classList.toggle('open'));
   $('#logout').addEventListener('click', async () => { if (S.db.mode === 'cloud') await S.db.sb.auth.signOut(); sessionStorage.removeItem('gb_admin_unlocked'); location.reload(); });
   $('#gsearch').addEventListener('keydown', e => { if (e.key === 'Enter') search(e.target.value); });
@@ -80,8 +81,7 @@ function start() {
 }
 let busy = 0;
 async function route() {
-  const [p, qs] = (location.hash.slice(2) || 'dash').split('?'); const m = mods.find(x => x.id === p) || mods[0];
-  if (m.perm && !GB.can(m.perm)) { location.hash = '#/dash'; return; }
+  const vis = GB.visibleMods(), [p, qs] = (location.hash.slice(2) || vis[0].id).split('?'); const m = vis.find(x => x.id === p) || vis[0];
   $('#title').textContent = m.title; document.title = m.title + ' · GB Back Office';
   GB.$$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === m.id)); GB.$$('#nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   $('#side').classList.remove('open');

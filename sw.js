@@ -1,7 +1,7 @@
 /* Ganesh Bhandar service worker: app shell cache-first, data network-first. Never caches Supabase/API calls. */
-const V = 'gb-shop-v5';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'features.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'img/photo/hero-720.webp', 'img/photo/story-720.webp', 'privacy.html', 'terms.html', 'refund.html', 'policy.js'];
-const DATA = /\/(products|shop|backend)\.json$/;
+const V = 'gb-shop-v7';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'features.js', 'extras.js', 'kits.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'img/photo/hero-720.webp', 'img/photo/story-720.webp', 'privacy.html', 'terms.html', 'refund.html', 'policy.js'];
+const DATA = /\/(products|shop|backend|kits)\.json$/;
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gb-shop-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -18,3 +18,4 @@ self.addEventListener('fetch', e => {
     return net.catch(() => caches.match('index.html'));
   }));
 });
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) return c.focus(); } return self.clients.openWindow ? self.clients.openWindow('./') : null; })); });

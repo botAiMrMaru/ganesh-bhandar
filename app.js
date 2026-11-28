@@ -145,6 +145,8 @@ async function init() {
     } catch (e) { console.warn('backend offline, using local catalog'); sb = null; }
   }
   for (const id of Object.keys(cart)) if (!P.has(id)) delete cart[id];
+  for (let i = 0; i < 60 && !(window.GBX && GBX.loadData); i++) await new Promise(r => setTimeout(r, 25));
+  if (window.GBX && GBX.loadData) { try { await GBX.loadData(); } catch (e) { console.warn('extras data', e); } }
   saveCart(); applyLang(); route(); setInterval(updateHours, 60000);
   if (window.GBX) GBX.afterInit();
 }
@@ -157,22 +159,24 @@ function clock(hm) {
 function clockMins(m) { return clock(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); }
 function minsOf(hm) { const [hr, mn] = String(hm || '00:00').split(':').map(Number); return hr * 60 + (mn || 0); }
 function openDays() { return (SHOP.hours && SHOP.hours.days) || [0, 1, 2, 3, 4, 5, 6]; }
+const DAYN = i => new Date(2000, 0, 2 + i).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long' });
 function hoursState() {
   const n = ist(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes();
   const openM = minsOf(SHOP.hours.open), closeM = minsOf(SHOP.hours.close), days = openDays();
   const open = days.includes(d) && m >= openM && m < closeM;
-  let openLabel;
+  let openLabel, nextDay = '';
   if (days.includes(d) && m < openM) openLabel = `${t('opens')} ${clock(SHOP.hours.open)}`;
   else {
     let k = 1; while (k <= 7 && !days.includes((d + k) % 7)) k++;
-    openLabel = `${k === 1 ? t('opensTomorrow') : t('opens')} ${clock(SHOP.hours.open)}`;
+    nextDay = DAYN((d + k) % 7);
+    openLabel = k === 1 ? `${t('opensTomorrow')} ${clock(SHOP.hours.open)}` : `${lang === 'hi' ? 'खुलेगा' : 'Opens'} ${nextDay} ${clock(SHOP.hours.open)}`;
   }
-  return { open, closeLabel: clock(SHOP.hours.close), openLabel };
+  return { open, closeLabel: clock(SHOP.hours.close), openLabel, closedToday: !days.includes(d), dayName: DAYN(d), nextDay: nextDay || DAYN(d) };
 }
 function updateHours() { $$('[data-hours]').forEach(el => renderHoursPill(el)); }
 function renderHoursPill(el) {
   const s = hoursState(); el.textContent = '';
-  el.append(h('span', { class: 'dot ' + (s.open ? 'on' : 'off') }), s.open ? `${t('openNow')} · ${t('closes')} ${s.closeLabel}` : `${t('closedNow')} · ${s.openLabel}`);
+  el.append(h('span', { class: 'dot ' + (s.open ? 'on' : 'off') }), s.open ? `${t('openNow')} · ${t('closes')} ${s.closeLabel}` : s.closedToday ? `${lang === 'hi' ? 'आज बंद' : 'Closed today'} (${s.dayName}) · ${s.openLabel}` : `${t('closedNow')} · ${s.openLabel}`);
 }
 
 // ---------- cart ----------
@@ -193,14 +197,16 @@ function setQty(id, q, srcEl) {
   if (location.hash.startsWith('#/cart')) renderCart();
   if (q === MAXQ) toast('Max ' + MAXQ + ' per item. Need more? Use B2B quote.');
 }
+function unitFor(p, q) { let best = p.price; if (Array.isArray(p.slabs)) p.slabs.forEach(sl => { if (q >= sl.min && Number(sl.price) < best) best = Number(sl.price); }); return best; }
 function totals() {
   let item = 0, mrp = 0, n = 0;
-  for (const [id, q] of Object.entries(cart)) { const p = P.get(id); if (!p) continue; item += p.price * q; mrp += Math.max(p.mrp, p.price) * q; n += q; }
-  const D = SHOP.delivery, fee = item === 0 || item >= D.free_above ? 0 : D.fee;
+  for (const [id, q] of Object.entries(cart)) { const p = P.get(id); if (!p) continue; item += unitFor(p, q) * q; mrp += Math.max(p.mrp, p.price) * q; n += q; }
+  const D = Object.assign({}, SHOP.delivery, window.GBX && GBX.feeRule ? GBX.feeRule() : {}), fee = item === 0 || item >= D.free_above ? 0 : D.fee;
   let disc = 0, cErr = '';
   const c = SHOP.coupons.find(x => x.code === coupon);
   if (c) { if (item < c.min) cErr = `Add ${rs(c.min - item)} more to use ${c.code}`; else disc = Math.min(item, c.type === 'flat' ? c.value : Math.min(Math.round(item * c.value / 100), c.max || 1e9)); }
-  return { item, mrp, n, fee, disc, cErr, total: item + fee - disc, save: mrp - item + disc + (item >= D.free_above && item ? D.fee : 0) };
+  const kd = window.GBX && GBX.kitDiscount ? Math.min(GBX.kitDiscount(cart, unitFor), Math.max(item - disc, 0)) : 0;
+  return { item, mrp, n, fee, disc, kd, cErr, rule: D, total: item + fee - disc - kd, save: mrp - item + disc + kd + (item >= D.free_above && item ? D.fee : 0) };
 }
 function renderCartBar() {
   const bar = $('#cartbar'); if (!SHOP) return;
@@ -383,7 +389,7 @@ function heroEl() {
     h('picture', null, h('source', { srcset: 'img/photo/hero-720.webp 720w, img/photo/hero-1376.webp 1376w', sizes: '100vw', type: 'image/webp' }),
       h('img', { class: 'bg', src: 'img/photo/hero-720.webp', alt: 'Spices, dals, dry fruits and cooking oils at GB Ganesh Bhandar', fetchpriority: 'high' })),
     h('div', { class: 'shade' }),
-    h('div', { class: 'pills' }, h('span', { class: 'pill o', 'data-hours': '' }), h('span', { class: 'pill s' }, `★ ${SHOP.google_rating} on Google (${SHOP.google_reviews} reviews)`), h('span', { class: 'pill c' }, '✓ GST verified')),
+    h('div', { class: 'pills' }, h('span', { class: 'pill o', 'data-hours': '' }), h('span', { class: 'pill s' }, `★ ${SHOP.google_rating} on Google (${SHOP.google_reviews} reviews)`), SHOP.gstin ? h('span', { class: 'pill c' }, '✓ GST verified') : null),
     h('span', { class: 'pill', style: null }, '🪔 ' + t('since')),
     h('h1', null, lang === 'hi' ? 'सिलीगुड़ी का भरोसेमंद थोक और खुदरा किराना, मसाले और ड्राई फ्रूट्स' : 'Wholesale & Retail Groceries, Pure Spices & Dry Fruits in Siliguri'),
     h('p', null, lang === 'hi' ? 'स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) से 1988 से। घर बैठे ऑर्डर करें, डिलीवरी पर नकद या UPI।' : 'Serving Siliguri families, caterers, restaurants and trusts from Station Feeder Road, Mahananda Para since 1988. Order here, pay cash or UPI on delivery.'),
@@ -447,14 +453,16 @@ function hoursSec() {
     h('p', { class: 'hours', 'data-hours': '' }),
     h('ul', { class: 'small', style: null }, days.map((d, i) => h('li', { class: i === today ? 'green' : '' }, `${d}${i === today ? ' (today)' : ''}: ${openDays().includes(i) ? clock(SHOP.hours.open) + ' – ' + clock(SHOP.hours.close) : 'Closed'}`))),
     h('p', { class: 'small', style: null }, SHOP.address),
-    h('p', { class: 'small muted' }, `Landline ${SHOP.landline} · Mobile/WhatsApp ${SHOP.phone_display} · ${SHOP.email}`),
-    h('div', { class: 'row', style: null }, h('a', { class: 'btn o', href: SHOP.maps_url, target: '_blank', rel: 'noopener noreferrer' }, t('directions')), h('a', { class: 'btn g', href: 'tel:+' + SHOP.phone }, t('call'))));
+    h('p', { class: 'small muted' }, `Mobile/WhatsApp ${SHOP.phone_display}${SHOP.alt_phone_display ? ' · Alt ' + SHOP.alt_phone_display : ''} · Landline ${SHOP.landline} · ${SHOP.email}`),
+    h('div', { class: 'row', style: null }, h('a', { class: 'btn o', href: SHOP.maps_url, target: '_blank', rel: 'noopener noreferrer' }, t('directions')), h('a', { class: 'btn g', href: 'tel:+' + SHOP.phone }, t('call')), h('a', { class: 'btn o', href: '#/contact' }, lang === 'hi' ? 'नक्शा' : 'Map')));
 }
 function footerEl() {
   return h('footer', null, h('div', { class: 'wrap' },
     h('div', null, h('a', { href: 'privacy.html' }, t('privacy')), h('a', { href: 'terms.html' }, t('terms')), h('a', { href: 'refund.html' }, t('refund')), h('a', { href: '#/help' }, 'FAQ'), h('a', { href: '#/b2b' }, 'B2B')),
     h('p', null, `© ${ist().getFullYear()} ${SHOP.name}, Siliguri. Since ${SHOP.established}.`),
-    h('p', null, `GSTIN: ${SHOP.gstin} (${SHOP.gst_note})`), h('p', null, h('a', { href: '#/about' }, lang === 'hi' ? 'हमारी विरासत: 1988 से' : 'Our heritage since 1988')),
+    SHOP.gstin ? h('p', null, `GSTIN: ${SHOP.gstin}${SHOP.gst_note ? ' (' + SHOP.gst_note + ')' : ''}`) : null,
+    h('p', null, '📞 ', h('a', { href: 'tel:+' + SHOP.phone }, SHOP.phone_display), ' · ', h('a', { href: 'https://wa.me/' + SHOP.whatsapp, target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'), ' · ', h('a', { href: '#/contact' }, lang === 'hi' ? 'संपर्क और नक्शा' : 'Contact & map')),
+    h('p', null, h('a', { href: '#/about' }, lang === 'hi' ? 'हमारी विरासत: 1988 से' : 'Our heritage since 1988')),
     h('p', null, 'No card details are ever collected on this website. Payment is Cash or UPI on delivery.')));
 }
 
@@ -508,12 +516,13 @@ function slots() {
   }
   return out;
 }
+function closedNote() { const s = hoursState(); return lang === 'hi' ? `दुकान अभी बंद है। आपका ऑर्डर सेव हो जाएगा और ${s.nextDay} को ${clock(SHOP.hours.open)} पर खुलने के बाद पैक होगा।` : `The shop is closed right now. You can still order: it is saved and packed when we open (${s.nextDay}, ${clock(SHOP.hours.open)}).`; }
 function slotLabel() { const s = slots().find(x => x.id === slot) || slots()[0]; slot = s.id; return `${s.l} ${s.d}`; }
 function renderCart() {
   const tt = totals(), ids = Object.keys(cart).filter(id => P.get(id));
   if (!ids.length) return view(h('div', { class: 'empty fade-in' }, h('div', { style: null }, '🛒'), h('b', null, t('cartEmpty')), t('cartEmptyD') + rs(SHOP.delivery.free_above), h('br'), h('br'), h('a', { class: 'btn g', href: '#/' }, t('startShop'))),
     sec(t('combos'), null, h('div', { class: 'strip' }, (CAT.combos || []).map(comboCard))));
-  const D = SHOP.delivery, left = D.free_above - tt.item;
+  const D = tt.rule, left = D.free_above - tt.item;
   const fbtIds = []; ids.forEach(id => ((CAT.pairs || {})[id] || []).forEach(x => { if (!cart[x] && !fbtIds.includes(x) && P.get(x)) fbtIds.push(x); }));
   if (fbtIds.length < 4) list(p => p.tag === 'bestseller' && !cart[p.id]).forEach(p => { if (fbtIds.length < 8 && !fbtIds.includes(p.id)) fbtIds.push(p.id); });
   const cIn = h('input', { class: 'inp', id: 'cpn', placeholder: t('couponPh'), maxlength: 15, value: coupon, autocapitalize: 'characters', 'aria-label': t('couponPh') });
@@ -521,10 +530,11 @@ function renderCart() {
   view(
     h('div', { class: 'panel fade-in' }, h('h2', null, `${t('cart')} · ${tt.n} ${tt.n > 1 ? t('items') : t('item')}`),
       left > 0 ? h('div', null, h('div', { class: 'small' }, '🚚 ' + t('addMoreFree', { x: rs(left) })), h('div', { class: 'prog' }, h('i', { style: null, 'data-w': Math.min(100, tt.item / D.free_above * 100) }))) : h('div', { class: 'save' }, '🎉 ' + t('freeUnlocked')),
-      ids.map(id => { const p = P.get(id), q = cart[id]; return h('div', { class: 'line' }, pimg(p), h('div', { class: 'nm' }, pn(p), h('small', null, p.size + (p.stock ? '' : ' · Out of stock'))), stepper(p), h('b', { class: 'small' }, rs(p.price * q))); })),
+      ids.map(id => { const p = P.get(id), q = cart[id]; return h('div', { class: 'line' }, pimg(p), h('div', { class: 'nm' }, pn(p), h('small', null, p.size + (p.stock ? '' : ' · Out of stock'))), stepper(p), h('b', { class: 'small' }, rs(unitFor(p, q) * q))); })),
     fbtIds.length ? sec(t('fbt'), null, h('div', { class: 'strip' }, fbtIds.slice(0, 8).map(id => card(P.get(id))))) : null,
     h('div', { class: 'panel' }, h('h2', null, t('slotT')), h('div', { class: 'slots', role: 'radiogroup', 'aria-label': t('slotT') }, sl.map(s => h('button', { type: 'button', class: 'slot', role: 'radio', 'aria-pressed': s.id === slot, 'aria-checked': s.id === slot,
       onclick: e => { slot = s.id; store.set('slot', slot); $$('.slot').forEach(b => { b.setAttribute('aria-pressed', b === e.currentTarget); b.setAttribute('aria-checked', b === e.currentTarget); }); } }, s.l, h('small', null, s.d)))),
+      !hoursState().open ? h('p', { class: 'note' }, closedNote()) : null,
       h('p', { class: 'small muted', style: null }, '*Express ~' + D.express_minutes + ' min is for ' + D.express_areas.join(', ') + ' while the shop is open. Other areas: ' + SHOP.delivery_areas[4].eta + '.')),
     h('div', { class: 'panel' }, h('h2', null, t('offersT')),
       h('form', { class: 'row', onsubmit: e => { e.preventDefault(); const v = clean(cIn.value, 15).toUpperCase(); if (v && !SHOP.coupons.find(c => c.code === v)) { toast('This coupon is not valid'); return; } coupon = v; store.set('coupon', coupon); renderCart(); toast(v ? `${v} applied` : 'Coupon removed'); } }, cIn, h('button', { class: 'btn o', type: 'submit' }, t('apply'))),
@@ -537,7 +547,8 @@ function renderCart() {
 function billEl(tt) {
   return h('div', { class: 'panel bill' }, h('h2', null, t('bill')),
     h('div', null, h('span', null, t('itemTotal')), h('span', null, tt.mrp > tt.item ? h('s', { class: 'muted small' }, rs(tt.mrp)) : null, ' ', rs(tt.item))),
-    h('div', null, h('span', null, t('deliveryFee')), h('span', { class: tt.fee ? '' : 'green' }, tt.fee ? rs(tt.fee) : (tt.item ? h('span', null, h('s', { class: 'muted small' }, rs(SHOP.delivery.fee)), ' ' + t('free')) : rs(0)))),
+    h('div', null, h('span', null, t('deliveryFee')), h('span', { class: tt.fee ? '' : 'green' }, tt.fee ? rs(tt.fee) : (tt.item ? h('span', null, h('s', { class: 'muted small' }, rs(tt.rule.fee)), ' ' + t('free')) : rs(0)))),
+    tt.kd ? h('div', { class: 'green' }, h('span', null, lang === 'hi' ? 'किट छूट' : 'Kit discount'), h('span', null, '−' + rs(tt.kd))) : null,
     tt.disc ? h('div', { class: 'green' }, h('span', null, `${t('couponOff')} (${coupon})`), h('span', null, '−' + rs(tt.disc))) : null,
     h('div', { class: 'tot' }, h('span', null, t('toPay')), h('span', null, rs(tt.total))),
     tt.save > 0 ? h('div', { class: 'save' }, `${t('saved')} ${rs(tt.save)} ${t('onThis')}`) : null);
@@ -565,16 +576,22 @@ async function renderCheckout() {
       field('c-name', t('name'), { autocomplete: 'name', maxlength: 60, required: true, value: (profile && profile.full_name) || a.name || '' }),
       field('c-phone', t('phone'), { type: 'tel', inputmode: 'numeric', autocomplete: 'tel-national', maxlength: 10, pattern: '[6-9][0-9]{9}', required: true, value: (profile && profile.phone) || a.phone || '', placeholder: '98xxxxxxxx' }),
       field('c-addr', t('addr'), { autocomplete: 'street-address', maxlength: 160, required: true, value: def.line1 || a.line1 || '' }),
-      h('div', null, h('label', { class: 'f', for: 'c-area' }, t('area')), h('select', { id: 'c-area', class: 'inp' }, SHOP.delivery_areas.map(x => h('option', { selected: (def.area || a.area || store.get('area')) === x.name }, x.name)), h('option', null, 'Other (we will confirm)'))),
+      h('div', null, h('label', { class: 'f', for: 'c-area' }, t('area')), h('select', { id: 'c-area', class: 'inp', onchange: e => { store.set('area', e.target.value); refreshBill(); } }, SHOP.delivery_areas.map(x => h('option', { selected: (def.area || a.area || store.get('area')) === x.name }, x.name)), h('option', null, 'Other (we will confirm)')), window.GBX && GBX.locBox ? GBX.locBox() : null),
       h('div', { class: 'row' }, h('div', { style: null }, field('c-lm', t('landmark'), { maxlength: 80, value: def.landmark || a.landmark || '' })), h('div', null, field('c-pin', t('pin'), { inputmode: 'numeric', maxlength: 6, required: true, value: def.pincode || a.pin || SHOP.pincode }))),
       field('c-notes', t('notes'), { tag: 'textarea', maxlength: 200, rows: 2, value: sessionStorage.getItem('gb_missing') ? 'Also need: ' + sessionStorage.getItem('gb_missing').slice(0, 180) : '', placeholder: lang === 'hi' ? 'जैसे: 500g पैक चाहिए, घंटी बजाएँ' : 'e.g. need 500g packs, ring the bell' }),
       !user ? h('label', { class: 'small', style: null }, h('input', { type: 'checkbox', id: 'c-save', checked: !!a.name }), ' ' + t('saveAddr')) : null),
     h('div', { class: 'panel small' }, '🕒 ' + t('slotT') + ': ', h('b', null, slotLabel()), ' · ', h('a', { href: '#/cart' }, lang === 'hi' ? 'बदलें' : 'Change')),
-    pay, user && window.GBX ? GBX.pointsBox(tt) : null, billEl(tt),
+    pay, user && window.GBX ? GBX.pointsBox(tt) : null, h('div', { id: 'billWrap' }, billEl(tt)),
     !user ? h('p', { class: 'note' }, t('guestNote'), ' ', sb ? h('a', { href: '#/account' }, t('signIn')) : null) : null,
     h('button', { class: 'btn g full', type: 'submit', id: 'placeBtn' }, (user ? t('place') : t('placeWa')) + ' · ' + rs(tt.total)),
     h('p', { class: 'small muted', style: null }, 'By placing the order you agree to our ', h('a', { href: 'terms.html' }, 'terms'), ' and ', h('a', { href: 'refund.html' }, 'refund policy'), '. We never ask for card details.'));
   view(h('h1', { class: 'sec', style: null }, t('checkout')), form);
+}
+function refreshBill() {
+  const w = $('#billWrap'); if (!w) return;
+  const tt = totals(); w.textContent = ''; w.append(billEl(tt));
+  const b = $('#placeBtn'); if (b && !b.disabled) b.textContent = (user ? t('place') : t('placeWa')) + ' · ' + rs(tt.total);
+  const u = $('#upiAppBtn'); if (u) u.href = upiLink(tt.total);
 }
 function upiLink(amt) {
   if (placeholder(SHOP.upi_id)) return '';
@@ -625,7 +642,9 @@ async function placeOrder(form) {
   ok = err('c-pin', PIN.test(pin) ? '' : 'Enter a valid 6-digit PIN code') && ok;
   if (!ok) { const f = form.querySelector('[aria-invalid=true]'); if (f) f.focus(); return; }
   if (!['cod', 'upi_on_delivery'].includes(payment)) return;
+  store.set('area', area);
   const tt = totals(), sLabel = slotLabel();
+  if (tt.item < tt.rule.min_order) { toast(`Minimum order for ${area || 'your area'} is ${rs(tt.rule.min_order)}`); return; }
   const pref = payment === 'upi_on_delivery' ? (($('#c-utr') && $('#c-utr').value) || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() : '';
   if (pref && (pref.length < 6 || pref.length > 22)) { err('c-utr', 'Enter a valid UTR (6–22 letters or digits), or leave it blank'); $('#c-utr').focus(); return; }
   if ($('#c-save') && $('#c-save').checked) store.set('addr', { name, phone, line1, landmark: lm, pin, area }); else if ($('#c-save')) store.del('addr');
@@ -634,7 +653,7 @@ async function placeOrder(form) {
   let order;
   try {
     if (sb && user) {
-      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes, p_points: window.GBX ? GBX.pointsToUse() : 0, p_payment_ref: pref });
+      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes, p_points: window.GBX ? GBX.pointsToUse() : 0, p_payment_ref: pref, p_kits: window.GBX && GBX.kitIds ? GBX.kitIds(cart) : [] });
       if (error) throw new Error(error.message);
       order = { no: data.order_no, at: data.created_at, items: data.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(data.total), live: true, payment, slot: sLabel };
     } else {
@@ -649,7 +668,7 @@ async function placeOrder(form) {
     `Name: ${name}`, `Phone: ${phone}`, `Address: ${line1}${lm ? ', ' + lm : ''}, ${area}, ${pin}`, notes ? `Note: ${notes}` : null].filter(x => x != null).join('\n');
   const orders = store.get('orders', []); orders.unshift(order); store.set('orders', orders.slice(0, 30));
   store.set('lastOrderAt', Date.now());
-  cart = {}; coupon = ''; store.set('coupon', ''); saveCart(); placing = false;
+  cart = {}; coupon = ''; store.set('coupon', ''); if (window.GBX && GBX.clearKits) GBX.clearKits(); saveCart(); placing = false;
   if (!order.live) openWA(msg);
   else toast('Order placed! The shop can see it now.');
   sessionStorage.setItem('gb_lastmsg', msg);
@@ -692,6 +711,7 @@ async function renderTrack(no) {
         window.GBX ? GBX.shareStatusBtn(no, cur, labels, STEPS, live ? live.total : o.total) : null,
         h('button', { class: 'btn wa', type: 'button', onclick: () => openWA(sessionStorage.getItem('gb_lastmsg') || `Hi, about my order ${no}`) }, 'WhatsApp'),
         live && live.status === 'placed' ? h('button', { class: 'btn o', type: 'button', onclick: async () => { const { error } = await sb.rpc('cancel_order', { p_order_no: no }); toast(error ? error.message : 'Order cancelled'); renderTrack(no); } }, t('cancel')) : null)),
+    live && live.status === 'delivered' ? (window.GBX && GBX.rateOrder ? GBX.rateOrder(live) : null) : null,
     live && live.status === 'delivered' ? rateBox(items) : null,
     h('p', { class: 'small muted' }, '*Estimate. Delivery times depend on your area and traffic; the shop confirms on WhatsApp.'));
   if (cur >= 0 && cur < 4) trackTimer = setInterval(() => { if (location.hash.startsWith('#/track/')) renderTrack(no); else clearInterval(trackTimer); }, live ? 20000 : 30000);
@@ -748,7 +768,7 @@ function renderB2B() {
     field('b-ph', t('phone') + ' *', { type: 'tel', inputmode: 'numeric', maxlength: 13, required: true }),
     field('b-req', t('req') + ' *', { tag: 'textarea', rows: 4, maxlength: 600, placeholder: 'e.g. 20 L mustard oil, 25 kg moong dal, 5 kg ghee tin, monthly' }),
     h('button', { class: 'btn wa full', type: 'submit' }, t('sendB2b')),
-    h('ul', { class: 'small muted', style: null }, h('li', null, 'Itemized B2B quotations within 24 hours'), h('li', null, `GST registered: ${SHOP.gstin} (${SHOP.gst_note})`), h('li', null, 'Commercial 5 kg ghee tins, 5 L oil jars, 25–50 kg dal & atta sacks, whole & ground spices')));
+    h('ul', { class: 'small muted', style: null }, h('li', null, 'Itemized B2B quotations within 24 hours'), SHOP.gstin ? h('li', null, `GST registered: ${SHOP.gstin}`) : null, h('li', null, 'Commercial 5 kg ghee tins, 5 L oil jars, 25–50 kg dal & atta sacks, whole & ground spices')));
   view(f);
 }
 
@@ -816,7 +836,7 @@ function installCard() { return h('div', { class: 'install fade-in' }, h('img', 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // shared helpers for features.js (same page, same origin; no secrets here)
-window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, field, err, reorder, route, placeholder, submitSearch,
+window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, field, err, reorder, route, placeholder, submitSearch, refreshBill, hoursState, openDays, clock, unitFor, closedNote, applyLang, upiLink, setCart: v => { cart = v; },
   get SHOP() { return SHOP; }, get CAT() { return CAT; }, get P() { return P; }, get cart() { return cart; }, set cart(v) { cart = v; }, get sb() { return sb; }, get user() { return user; },
   get profile() { return profile; }, get lang() { return lang; }, MAXQ, PHONE, PIN };
 init().catch(e => { console.error(e); $('#view').textContent = 'Could not load the shop. Please check your internet and refresh.'; });

@@ -10,7 +10,8 @@ window.GBDB = (() => {
     owner: ['inventory', 'purchases', 'pos', 'sales', 'crm', 'payments', 'accounts', 'reports', 'orders', 'import', 'audit', 'staff'],
     manager: ['inventory', 'purchases', 'pos', 'sales', 'crm', 'payments', 'accounts', 'reports', 'orders', 'import', 'audit'],
     cashier: ['pos', 'sales', 'crm', 'payments', 'orders'],
-    stock: ['inventory', 'purchases', 'orders']
+    stock: ['inventory', 'purchases', 'orders'],
+    delivery: ['delivery']
   };
   const uuid = () => crypto.randomUUID();
   const r2 = n => Math.round(Number(n || 0) * 100) / 100;

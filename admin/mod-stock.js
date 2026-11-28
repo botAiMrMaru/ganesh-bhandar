@@ -15,12 +15,21 @@ const ITEM_FIELDS = [
   { k: 'stock_qty', label: 'Stock in hand', type: 'number' }, { k: 'reorder_level', label: 'Reorder level', type: 'number', min: 0 },
   { k: 'track_stock', label: 'Track stock (block online sale at 0)', type: 'check' }, { k: 'online', label: 'Show on website', type: 'check', val: true },
   { k: 'tag', label: 'Tag (e.g. bestseller)', max: 24 }, { k: 'img', label: 'Image path (img/p/…)', max: 200 },
-  { k: 'moq', label: 'Wholesale MOQ note', max: 40 }, { k: 'note', label: 'Pack note', max: 120 }];
+  { k: 'moq', label: 'Wholesale MOQ note', max: 40 }, { k: 'note', label: 'Pack note', max: 120 },
+  { k: 'slabs_txt', label: 'Bulk prices: “pieces:price” pairs, e.g. 5:90, 10:80 (leave empty for none)', max: 80, wide: true, ph: '5:90, 10:80' }];
+const slabsText = s => (Array.isArray(s) ? s : []).map(x => x.min + ':' + x.price).join(', ');
+function parseSlabs(txt, price) {
+  const out = String(txt || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(\d{1,2})\s*[:=]\s*(\d+(?:\.\d+)?)$/); if (!m) throw new Error('Bulk prices: write like 5:90, 10:80'); return { min: Number(m[1]), price: Number(m[2]) }; }).sort((a, b) => a.min - b.min);
+  if (out.length > 4) throw new Error('Bulk prices: at most 4 steps');
+  out.forEach((s, i) => { if (s.min < 2 || s.min > 20) throw new Error('Bulk prices: pieces must be from 2 to 20'); if (s.price <= 0 || s.price >= price) throw new Error('Bulk price must be lower than the selling price'); if (i && s.price >= out[i - 1].price) throw new Error('Bulk prices must fall as the pieces rise'); });
+  return out;
+}
 
 async function itemForm(it) {
-  const f = form(ITEM_FIELDS, it || { unit: 'pcs', cat: 'other', online: true, gst_rate: 0 });
+  const f = form(ITEM_FIELDS, it ? Object.assign({}, it, { slabs_txt: slabsText(it.slabs) }) : { unit: 'pcs', cat: 'other', online: true, gst_rate: 0 });
   return dialog(it ? 'Edit item' : 'New item', [f, h('p', { class: 'mut sm' }, 'Margin = (selling − purchase) ÷ selling. Selling price may not be above MRP on the website. A selling price of 0 is flagged “Needs price” and stays off the website until you set a price (if “Show on website” is on, it then appears automatically).')], [['Cancel', 'ghost', null], ['Save', '', async () => {
     const o = f.read(); if (o.mrp && o.price > o.mrp) throw new Error('Selling price is above MRP'); if (!o.mrp) o.mrp = o.price; if (!o.barcode) o.barcode = null; if (!o.price) { o.price = 0; o.note = 'needs price'; } else if (o.note === 'needs price') o.note = '';
+    o.slabs = parseSlabs(o.slabs_txt, o.price || 0); delete o.slabs_txt;
     o.gst_rate = Number(o.gst_rate); ['purchase_price', 'stock_qty', 'reorder_level'].forEach(k => o[k] = o[k] || 0);
     return it ? S.db.update('items', it.id, o) : (await S.db.insert('items', o))[0]; }]]);
 }
