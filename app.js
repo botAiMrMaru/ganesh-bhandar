@@ -35,7 +35,7 @@ const ist = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/
 const T = {
   en: { home: 'Home', categories: 'Categories', orders: 'Orders', account: 'Account', cart: 'Cart', offers: 'Offers', search: 'Search “atta”, “dal”, “ghee”…',
     add: 'ADD', seeAll: 'See all', shopByCat: 'Shop by category', bestsellers: 'Bestsellers', buyAgain: 'Buy again', combos: 'One-tap combos', combosSub: 'Monthly ration, spice trio and catering kits in one tap',
-    addPack: '+ Add pack', estTotal: 'Pack total', offersT: 'Offers & coupons', story: 'Our story', since: 'Since 1988', storyT: 'Three generations of honest weights in Siliguri',
+    addPack: '+ Add pack', estTotal: 'Pack total', offersT: 'Offers & coupons', story: 'Our story', since: 'Since 1988', storyT: 'Three generations of trust',
     storyP: 'GB Ganesh Bhandar opened its doors in 1988 on Station Feeder Road, Mahananda Para (Mahabirsthan). We have served Siliguri families, caterers, restaurants and charitable trusts ever since: pure spices, fresh dals and atta, cooking oils, ghee tins and dry fruits, at fair retail and wholesale rates.',
     years: 'years serving Siliguri', skus: 'everyday items', rating: 'on Google', openNow: 'Open now', closedNow: 'Closed now', closes: 'Closes', opens: 'Opens Mon–Sat 10:00 AM',
     hours: 'Store hours & location', directions: 'Get directions', call: 'Call store', waOrder: 'Order on WhatsApp', b2b: 'B2B wholesale quote',
@@ -62,7 +62,7 @@ const T = {
   },
   hi: { home: 'होम', categories: 'श्रेणियाँ', orders: 'ऑर्डर', account: 'खाता', cart: 'कार्ट', offers: 'ऑफ़र', search: '“आटा”, “दाल”, “घी” खोजें…',
     add: 'जोड़ें', seeAll: 'सभी देखें', shopByCat: 'श्रेणी से खरीदें', bestsellers: 'सबसे ज़्यादा बिकने वाले', buyAgain: 'फिर से खरीदें', combos: 'वन-टैप कॉम्बो', combosSub: 'मासिक राशन, मसाला तिकड़ी और कैटरिंग किट एक टैप में',
-    addPack: '+ पैक जोड़ें', estTotal: 'पैक कुल', offersT: 'ऑफ़र और कूपन', story: 'हमारी कहानी', since: '1988 से', storyT: 'सिलीगुड़ी में तीन पीढ़ियों का ईमानदार तौल',
+    addPack: '+ पैक जोड़ें', estTotal: 'पैक कुल', offersT: 'ऑफ़र और कूपन', story: 'हमारी कहानी', since: '1988 से', storyT: 'तीन पीढ़ियों का भरोसा',
     storyP: 'जीबी गणेश भंडार 1988 में स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) में खुला। तब से हम सिलीगुड़ी के परिवारों, कैटरर्स, रेस्टोरेंट और ट्रस्टों की सेवा कर रहे हैं: शुद्ध मसाले, ताज़ी दालें और आटा, खाने का तेल, घी के टिन और ड्राई फ्रूट्स, सही खुदरा और थोक दाम पर।',
     years: 'साल से सिलीगुड़ी की सेवा', skus: 'रोज़ की चीज़ें', rating: 'गूगल पर', openNow: 'अभी खुला है', closedNow: 'अभी बंद है', closes: 'बंद होगा', opens: 'सोम–शनि सुबह 10 बजे खुलेगा',
     hours: 'दुकान का समय और पता', directions: 'रास्ता देखें', call: 'कॉल करें', waOrder: 'व्हाट्सऐप पर ऑर्डर', b2b: 'B2B थोक कोटेशन',
@@ -123,6 +123,7 @@ skeleton();
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache', credentials: 'omit' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
 
+try { const rf = new URLSearchParams(location.search).get('ref'); if (rf && /^GB[A-Z0-9]{4,10}$/i.test(rf)) store.set('ref', rf.toUpperCase()); } catch (e) {}
 async function init() {
   const [shop, cat, be] = await Promise.all([getJSON('shop.json'), getJSON('products.json'), getJSON('backend.json').catch(() => ({}))]);
   SHOP = shop; CAT = cat;
@@ -131,7 +132,8 @@ async function init() {
     try {
       await loadScript('supabase.js');
       sb = window.supabase.createClient(be.supabase_url, be.supabase_anon_key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-      const [{ data: live }, { data: rt }] = await Promise.all([sb.from('shop_products').select('*'), sb.from('product_ratings').select('*')]);
+      const pageAll = async () => { let all = [], from = 0; for (;;) { const { data, error } = await sb.from('shop_products').select('*').order('sort').range(from, from + 999); if (error || !data) return all.length ? all : null; all = all.concat(data); if (data.length < 1000) return all; from += 1000; } };
+      const [live, { data: rt }] = await Promise.all([pageAll(), sb.from('product_ratings').select('*')]);
       if (live && live.length) {
         const seen = new Set();
         live.forEach(r => { seen.add(r.id); const base = P.get(r.id) || {}; P.set(r.id, Object.assign({}, base, r, { mrp: Number(r.mrp), price: Number(r.price), img: r.img || base.img || 'icon-192.png' })); });
@@ -144,6 +146,7 @@ async function init() {
   }
   for (const id of Object.keys(cart)) if (!P.has(id)) delete cart[id];
   saveCart(); applyLang(); route(); setInterval(updateHours, 60000);
+  if (window.GBX) GBX.afterInit();
 }
 
 // ---------- shop hours ----------
@@ -172,6 +175,7 @@ function setQty(id, q, srcEl) {
   if (q) cart[id] = q; else delete cart[id];
   saveCart();
   if (q > before && srcEl) fly(srcEl);
+  if (q !== before && navigator.vibrate) try { navigator.vibrate(q > before ? 8 : 4); } catch (e) {}
   $$(`[data-stepper="${CSS.escape(id)}"]`).forEach(el => el.replaceWith(stepper(P.get(id))));
   if (location.hash.startsWith('#/cart')) renderCart();
   if (q === MAXQ) toast('Max ' + MAXQ + ' per item. Need more? Use B2B quote.');
@@ -231,6 +235,7 @@ function card(p) {
     h('div', { class: 'size' }, p.size),
     r && r.n ? h('div', { class: 'stars', 'aria-label': `Rated ${r.avg} of 5 by ${r.n} customers` }, h('i', null, '★'), `${r.avg} (${r.n})`) : null,
     p.moq && wholesale ? h('div', { class: 'moq' }, p.moq) : null,
+    window.GBX ? GBX.cardExtra(p) : null,
     h('div', { class: 'prow' }, h('div', { class: 'price' }, h('b', null, rs(p.price)), off ? h('s', null, rs(p.mrp)) : (p.note ? h('span', { class: 'size' }, '') : null)), stepper(p)));
 }
 let wholesale = false;
@@ -316,6 +321,7 @@ function route() {
   else if (r === 'help') { setNav('home'); renderHelp(); }
   else if (r === 'b2b') { setNav('home'); renderB2B(); }
   else if (r === 'account') { setNav('account'); renderAccount(); }
+  else if (window.GBX && GBX.routes[r]) { setNav(GBX.nav[r] || 'home'); GBX.routes[r](parts.slice(1).map(decodeURIComponent)); }
   else { setNav('home'); renderHome(); }
   document.title = SHOP.name + ' · Siliguri · Since 1988';
 }
@@ -381,11 +387,13 @@ function renderHome() {
   const sections = [
     heroEl(),
     deferredInstall ? installCard() : null,
+    window.GBX ? GBX.homeTop() : null,
     fest ? h('section', { class: 'sec' }, h('a', { class: 'festive fade-in', href: '#/c/' + fest.cats[0], style: null }, h('small', null, '🎉 ' + t('festive')), h('b', null, lang === 'hi' ? fest.title_hi : fest.title), h('p', null, lang === 'hi' ? fest.text_hi : fest.text))) : null,
     sec(t('shopByCat'), null, h('div', { class: 'cats' }, CAT.categories.map(c => h('a', { class: 'cat fade-in', href: '#/c/' + c.id },
       h('div', { class: 'ci' }, h('img', { src: c.icon, alt: '', loading: 'lazy', class: /\.webp$/.test(c.icon) ? 'photo' : '' })), h('span', null, cn(c)))))),
     again.length ? sec(t('buyAgain'), [t('orders'), '#/orders'], h('div', { class: 'strip' }, again.slice(0, 10).map(id => card(P.get(id))))) : null,
     sec(t('combos'), null, h('p', { class: 'small muted' }, t('combosSub')), h('div', { class: 'strip', style: null }, (CAT.combos || []).map(comboCard))),
+    window.GBX ? GBX.homeMid() : null,
     sec(t('bestsellers'), [t('seeAll'), '#/c/staples'], h('div', { class: 'strip' }, best.map(card))),
     sec(t('offersT'), [t('seeAll'), '#/offers'], h('div', { class: 'strip' }, SHOP.coupons.map(offerCard))),
     ...CAT.categories.slice(0, 5).map(c => sec(cn(c), [t('seeAll'), '#/c/' + c.id], h('div', { class: 'strip' }, list(p => p.cat === c.id).slice(0, 10).map(card)))),
@@ -415,7 +423,7 @@ function deliverySec() {
 function storySec() {
   const yrs = ist().getFullYear() - SHOP.established;
   return h('section', { class: 'sec story' },
-    h('div', null, h('h2', null, t('story')), h('h3', { class: 'small green' }, t('storyT')), h('p', { class: 'small', style: null }, t('storyP')),
+    h('div', null, h('h2', null, t('story')), h('h3', { class: 'small green' }, t('storyT')), h('p', { class: 'small', style: null }, t('storyP')), h('a', { class: 'btn o', href: '#/about' }, lang === 'hi' ? 'पूरी कहानी पढ़ें ›' : 'Read our story ›'),
       h('div', { class: 'yrs', style: null }, h('div', null, h('b', null, yrs + '+'), t('years')), h('div', null, h('b', null, P.size + '+'), t('skus')), h('div', null, h('b', null, '★ ' + SHOP.google_rating), t('rating')))),
     h('div', { class: 'storyimg' }, h('img', { src: 'img/photo/story-720.webp', alt: 'Dals, spices, oils and dry fruits on a wooden table', loading: 'lazy' }), h('span', null, 'EST. 1988 · SILIGURI')));
 }
@@ -433,7 +441,7 @@ function footerEl() {
   return h('footer', null, h('div', { class: 'wrap' },
     h('div', null, h('a', { href: 'privacy.html' }, t('privacy')), h('a', { href: 'terms.html' }, t('terms')), h('a', { href: 'refund.html' }, t('refund')), h('a', { href: '#/help' }, 'FAQ'), h('a', { href: '#/b2b' }, 'B2B')),
     h('p', null, `© ${ist().getFullYear()} ${SHOP.name}, Siliguri. Since ${SHOP.established}.`),
-    h('p', null, `GSTIN: ${SHOP.gstin} (${SHOP.gst_note}) · ${placeholder(SHOP.fssai) ? 'FSSAI licence: to be added' : 'FSSAI: ' + SHOP.fssai}`),
+    h('p', null, `GSTIN: ${SHOP.gstin} (${SHOP.gst_note})`), h('p', null, h('a', { href: '#/about' }, lang === 'hi' ? 'हमारी विरासत: 1988 से' : 'Our heritage since 1988')),
     h('p', null, 'No card details are ever collected on this website. Payment is Cash or UPI on delivery.')));
 }
 
@@ -502,6 +510,7 @@ function renderCart() {
     h('div', { class: 'panel' }, h('h2', null, t('offersT')),
       h('form', { class: 'row', onsubmit: e => { e.preventDefault(); const v = clean(cIn.value, 15).toUpperCase(); if (v && !SHOP.coupons.find(c => c.code === v)) { toast('This coupon is not valid'); return; } coupon = v; store.set('coupon', coupon); renderCart(); toast(v ? `${v} applied` : 'Coupon removed'); } }, cIn, h('button', { class: 'btn o', type: 'submit' }, t('apply'))),
       tt.cErr ? h('p', { class: 'err' }, tt.cErr) : null, h('div', { class: 'chips' }, SHOP.coupons.map(c => h('button', { type: 'button', class: 'chip', onclick: () => { coupon = c.code; store.set('coupon', coupon); renderCart(); } }, c.code)))),
+    window.GBX ? GBX.cartTools(ids) : null,
     billEl(tt),
     h('a', { class: 'btn g full', href: '#/checkout', style: null, 'aria-disabled': tt.item < D.min_order, onclick: e => { if (tt.item < D.min_order) { e.preventDefault(); toast(`Minimum order is ${rs(D.min_order)}`); } } }, `${t('proceed')} · ${rs(tt.total)}`));
   $$('.prog i[data-w]').forEach(i => i.style.width = i.dataset.w + '%');
@@ -539,10 +548,10 @@ async function renderCheckout() {
       field('c-addr', t('addr'), { autocomplete: 'street-address', maxlength: 160, required: true, value: def.line1 || a.line1 || '' }),
       h('div', null, h('label', { class: 'f', for: 'c-area' }, t('area')), h('select', { id: 'c-area', class: 'inp' }, SHOP.delivery_areas.map(x => h('option', { selected: (def.area || a.area || store.get('area')) === x.name }, x.name)), h('option', null, 'Other (we will confirm)'))),
       h('div', { class: 'row' }, h('div', { style: null }, field('c-lm', t('landmark'), { maxlength: 80, value: def.landmark || a.landmark || '' })), h('div', null, field('c-pin', t('pin'), { inputmode: 'numeric', maxlength: 6, required: true, value: def.pincode || a.pin || SHOP.pincode }))),
-      field('c-notes', t('notes'), { tag: 'textarea', maxlength: 200, rows: 2, placeholder: lang === 'hi' ? 'जैसे: 500g पैक चाहिए, घंटी बजाएँ' : 'e.g. need 500g packs, ring the bell' }),
+      field('c-notes', t('notes'), { tag: 'textarea', maxlength: 200, rows: 2, value: sessionStorage.getItem('gb_missing') ? 'Also need: ' + sessionStorage.getItem('gb_missing').slice(0, 180) : '', placeholder: lang === 'hi' ? 'जैसे: 500g पैक चाहिए, घंटी बजाएँ' : 'e.g. need 500g packs, ring the bell' }),
       !user ? h('label', { class: 'small', style: null }, h('input', { type: 'checkbox', id: 'c-save', checked: !!a.name }), ' ' + t('saveAddr')) : null),
     h('div', { class: 'panel small' }, '🕒 ' + t('slotT') + ': ', h('b', null, slotLabel()), ' · ', h('a', { href: '#/cart' }, lang === 'hi' ? 'बदलें' : 'Change')),
-    pay, billEl(tt),
+    pay, user && window.GBX ? GBX.pointsBox(tt) : null, billEl(tt),
     !user ? h('p', { class: 'note' }, t('guestNote'), ' ', sb ? h('a', { href: '#/account' }, t('signIn')) : null) : null,
     h('button', { class: 'btn g full', type: 'submit', id: 'placeBtn' }, (user ? t('place') : t('placeWa')) + ' · ' + rs(tt.total)),
     h('p', { class: 'small muted', style: null }, 'By placing the order you agree to our ', h('a', { href: 'terms.html' }, 'terms'), ' and ', h('a', { href: 'refund.html' }, 'refund policy'), '. We never ask for card details.'));
@@ -570,7 +579,7 @@ async function placeOrder(form) {
   let order;
   try {
     if (sb && user) {
-      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes });
+      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes, p_points: window.GBX ? GBX.pointsToUse() : 0 });
       if (error) throw new Error(error.message);
       order = { no: data.order_no, at: data.created_at, items: data.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(data.total), live: true, payment, slot: sLabel };
     } else {
@@ -623,7 +632,9 @@ async function renderTrack(no) {
           h('small', null, times[s] ? new Date(times[s]).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST' : i === 0 ? at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST' : ''))))),
     ),
     h('div', { class: 'panel' }, h('h2', null, `${items.length} ${t('items')} · ${rs(live ? live.total : o.total)}`), items.map(i => h('div', { class: 'small' }, `${i.name} × ${i.qty}`)),
+      live && live.rider && cur > 0 && cur < 4 ? h('p', { class: 'small' }, '🛵 ' + (lang === 'hi' ? 'डिलीवरी: ' : 'Delivery by ') + live.rider) : null,
       h('div', { class: 'row', style: null }, h('button', { class: 'btn o', type: 'button', onclick: () => reorder(items) }, '↻ ' + t('reorder')),
+        window.GBX ? GBX.shareStatusBtn(no, cur, labels, STEPS, live ? live.total : o.total) : null,
         h('button', { class: 'btn wa', type: 'button', onclick: () => openWA(sessionStorage.getItem('gb_lastmsg') || `Hi, about my order ${no}`) }, 'WhatsApp'),
         live && live.status === 'placed' ? h('button', { class: 'btn o', type: 'button', onclick: async () => { const { error } = await sb.rpc('cancel_order', { p_order_no: no }); toast(error ? error.message : 'Order cancelled'); renderTrack(no); } }, t('cancel')) : null)),
     live && live.status === 'delivered' ? rateBox(items) : null,
@@ -723,6 +734,7 @@ async function renderAccount() {
       h('div', { class: 'row', style: null }, h('a', { class: 'btn o', href: '#/orders' }, t('orders')), h('button', { class: 'btn o', type: 'button', onclick: async () => { await sb.auth.signOut(); toast('Signed out'); } }, t('signOut')))),
     h('div', { class: 'panel' }, h('h2', null, t('myAddr')), (addrs || []).length ? addrs.map(a => h('div', { class: 'line' }, h('div', { class: 'nm' }, `${a.label}${a.is_default ? ' ★' : ''}`, h('small', null, `${a.line1}, ${a.area} ${a.pincode}`)),
       h('button', { class: 'chip', type: 'button', onclick: async () => { await sb.from('addresses').delete().eq('id', a.id); renderAccount(); } }, 'Delete'))) : h('p', { class: 'small muted' }, '—')),
+    window.GBX ? GBX.accountLinks() : null,
     af);
 }
 let authBusy = 0;
@@ -735,7 +747,7 @@ async function auth(mode) {
   if (mode === 'up') { name = clean($('#a-name').value, 60); phone = $('#a-phone').value.replace(/\D/g, ''); ok = err('a-name', name.length < 2 ? 'Enter your name' : '') && ok; ok = err('a-phone', PHONE.test(phone) ? '' : 'Enter a valid 10-digit mobile') && ok; }
   if (!ok) return;
   const btn = $('#authBtn'); btn.disabled = true;
-  const r = mode === 'up' ? await sb.auth.signUp({ email, password: pass, options: { data: { full_name: name, phone }, emailRedirectTo: location.origin + location.pathname + '#/account' } })
+  const r = mode === 'up' ? await sb.auth.signUp({ email, password: pass, options: { data: { full_name: name, phone, ref: store.get('ref', '') }, emailRedirectTo: location.origin + location.pathname + '#/account' } })
     : await sb.auth.signInWithPassword({ email, password: pass });
   btn.disabled = false;
   if (r.error) return toast(r.error.message);
@@ -748,5 +760,9 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 function installCard() { return h('div', { class: 'install fade-in' }, h('img', { src: 'icon-192.png', alt: '' }), h('div', null, h('b', null, t('installT')), t('installD')), h('button', { class: 'btn g', type: 'button', onclick: async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; route(); } }, t('install'))); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+// shared helpers for features.js (same page, same origin; no secrets here)
+window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, field, err, reorder, route, placeholder, submitSearch,
+  get SHOP() { return SHOP; }, get CAT() { return CAT; }, get P() { return P; }, get cart() { return cart; }, set cart(v) { cart = v; }, get sb() { return sb; }, get user() { return user; },
+  get profile() { return profile; }, get lang() { return lang; }, MAXQ, PHONE, PIN };
 init().catch(e => { console.error(e); $('#view').textContent = 'Could not load the shop. Please check your internet and refresh.'; });
 })();

@@ -19,40 +19,114 @@ reg({ id: 'dash', title: 'Dashboard', group: 'Overview', perm: null, icon: '🏠
   const pending = orders.filter(o => ['placed', 'packed', 'out_for_delivery'].includes(o.status));
   const byDay = {}; for (let i = 13; i >= 0; i--) byDay[daysAgo(i)] = 0; live.forEach(i => { const d = GBDB.istDate(new Date(i.at)); if (d in byDay) byDay[d] += Number(i.total); });
   const mx = Math.max(1, ...Object.values(byDay));
+  function daySummary() {
+    const on = orders.filter(o => GBDB.istDate(new Date(o.created_at)) === td && o.status !== 'cancelled'), del = orders.filter(o => o.status === 'delivered' && GBDB.istDate(new Date(o.updated_at || o.created_at)) === td);
+    const pay = {}; tSales.forEach(i => pay[i.payment_mode] = (pay[i.payment_mode] || 0) + Number(i.total));
+    const top = {}; tSales.forEach(i => (i.items || []).forEach(l => { top[l.name] = (top[l.name] || 0) + Number(l.qty || 0); })); on.forEach(o => (o.items || []).forEach(l => { top[l.name] = (top[l.name] || 0) + Number(l.qty || 0); }));
+    const best = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const lines = [`Ganesh Bhandar – ${fd(td)}`, `Counter + bills: ${tSales.length} bills, ${rs(sum(tSales))}`, `Online orders: ${on.length} (${rs(on.reduce((s, o) => s + Number(o.total), 0))}), delivered ${del.length}`,
+      ...Object.entries(pay).map(([k, x]) => `${({ cash: 'Cash', upi: 'UPI', credit: 'Udhaar', card: 'Card' })[k] || k}: ${rs(x)}`), best.length ? 'Top items: ' + best.map(([n, q]) => `${n} × ${num(q)}`).join(', ') : ''].filter(Boolean);
+    return panel(['Today’s summary', h('button', { class: 'btn sm o', type: 'button', onclick: () => navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Summary copied'), () => toast('Could not copy')) }, 'Copy')],
+      h('div', { class: 'cards' }, kpi('Bills today', tSales.length, rs(sum(tSales)), 'good'), kpi('Online today', on.length, rs(on.reduce((s, o) => s + Number(o.total), 0))), kpi('Delivered today', del.length, 'online orders'),
+        ...Object.entries(pay).map(([k, x]) => kpi(({ cash: 'Cash', upi: 'UPI', credit: 'Udhaar', card: 'Card', mixed: 'Mixed' })[k] || k, rs(x), 'from bills'))),
+      best.length ? h('p', { class: 'sm' }, h('b', null, 'Top items today: '), best.map(([n, q]) => `${n} × ${num(q)}`).join(' · ')) : h('p', { class: 'sm mut' }, 'No sales yet today.'));
+  }
   v.append(
     S.db.mode === 'local' ? h('div', { class: 'banner' }, h('b', null, 'Local mode: '), 'data is saved only in this browser on this device. Connect the shop’s own Supabase project (see SETUP.md) for staff logins, online orders and safe cloud storage. Download a backup from “Backup & export” regularly.') : null,
     h('div', { class: 'cards' }, kpi('Today’s sales', rs(sum(tSales)), `${tSales.length} bills`, 'good'), kpi('Last 30 days', rs(sum(live)), `${live.length} bills`), kpi('Profit (30d est.)', rs(profit), 'sales − cost − expenses', profit >= 0 ? 'good' : 'bad'),
       kpi('Udhaar due', rs(dueTotal), `${Object.values(dues).filter(x => x > 0).length} customers`, dueTotal ? 'warn' : ''), kpi('Online orders open', pending.length, 'placed / packed / on the way', pending.length ? 'warn' : ''),
       kpi('Low stock', low.length, 'at or below reorder level', low.length ? 'bad' : ''), kpi('Expiring ≤30 days', soon.length, 'batches', soon.length ? 'warn' : '')),
     panel('Sales, last 14 days', h('div', { class: 'bars', role: 'img', 'aria-label': 'Sales bar chart' }, Object.entries(byDay).map(([d, x]) => { const b = h('div', { title: `${fd(d)}: ${rs(x)}` }, h('span', null, d.slice(8))); b.style.height = (x / mx * 100) + '%'; return b; })), h('div', { style: null, class: 'sm mut' }, ' ')),
+    daySummary(),
     h('div', { class: 'grid2' },
-      panel(['Low stock', h('a', { href: '#/inventory?f=low', class: 'sm' }, 'Open')], low.length ? table([{ k: 'name', label: 'Item' }, { k: 'stock_qty', label: 'Stock', num: true }, { k: 'reorder_level', label: 'Reorder at', num: true }], low, { name: 'low-stock', limit: 8 }) : h('p', { class: 'mut' }, 'All good.')),
+      panel(['Low stock', h('span', { class: 'row' }, can('inventory') ? h('button', { class: 'btn sm o', type: 'button', onclick: () => GB.buySuggest(items, live, orders) }, '🛒 Purchase list') : null, h('a', { href: '#/inventory?f=low', class: 'sm' }, 'Open'))], low.length ? table([{ k: 'name', label: 'Item' }, { k: 'stock_qty', label: 'Stock', num: true }, { k: 'reorder_level', label: 'Reorder at', num: true }], low, { name: 'low-stock', limit: 8 }) : h('p', { class: 'mut' }, 'All good.')),
       panel(['Expiring soon', h('a', { href: '#/inventory?t=batches', class: 'sm' }, 'Open')], soon.length ? table([{ k: 'batch_no', label: 'Batch' }, { label: 'Item', k: 'item', v: b => (items.find(i => i.id === b.item_id) || {}).name }, { k: 'expiry', label: 'Expiry', v: b => fd(b.expiry) }], soon, { name: 'expiring', limit: 8 }) : h('p', { class: 'mut' }, 'No batches expiring in 30 days.'))));
 } });
 
-// ---------------- Online orders ----------------
+// Low-stock purchase suggestions: (stock ≤ reorder level) or (stock below ~2 weeks of last-30-day sales)
+GB.buySuggest = async (items, inv, orders) => {
+  const sold = {}, bysku = new Map(items.map(i => [i.sku, i]));
+  inv.forEach(b => (b.items || []).forEach(l => { if (l.item_id) sold[l.item_id] = (sold[l.item_id] || 0) + Number(l.qty || 0); }));
+  orders.filter(o => o.status !== 'cancelled' && !o.stock_deducted).forEach(o => (o.items || []).forEach(l => { const it = bysku.get(l.id); if (it) sold[it.id] = (sold[it.id] || 0) + Number(l.qty || 0); }));
+  const rows = items.filter(i => i.active !== false && i.track_stock).map(i => { const st = Number(i.stock_qty) || 0, s30 = sold[i.id] || 0, rl = Number(i.reorder_level) || 0;
+    const need = Math.ceil(Math.max(rl * 2 - st, s30 - st, 0)); return Object.assign({}, i, { sold30: s30, need, est: need * Number(i.cost_price || 0), flag: st <= rl || st < s30 / 2 }); }).filter(i => i.flag && i.need > 0).sort((a, b) => b.sold30 - a.sold30);
+  const tot = rows.reduce((s, r) => s + r.est, 0);
+  const text = rows.map(r => `${r.name} – ${num(r.need)} ${r.unit || ''}`).join('\n');
+  await dialog('Purchase suggestions', [h('p', { class: 'sm mut' }, 'Suggested to buy = enough for about one month of last-30-day sales, or twice the reorder level. Only items with “track stock” on are checked.'),
+    table([{ k: 'name', label: 'Item' }, { k: 'stock_qty', label: 'Stock', num: true }, { k: 'reorder_level', label: 'Reorder at', num: true }, { k: 'sold30', label: 'Sold 30d', num: true }, { k: 'need', label: 'Buy', num: true }, { k: 'est', label: 'Est. cost', num: true, money: true }],
+      rows, { name: 'purchase-suggestions', empty: 'Nothing to buy right now. (Turn on “track stock” for items to get suggestions.)' }), rows.length ? h('p', { class: 'b' }, 'Estimated cost: ' + rs(tot)) : null],
+    [['Close', 'ghost', null], ...(rows.length ? [['Copy list', 'o', () => { navigator.clipboard.writeText(text).then(() => toast('List copied'), () => {}); return false; }]] : [])]);
+};
+
+// ---------------- Online orders: live board (kanban) + riders + sound alerts ----------------
 const OST = { placed: ['Placed', 'warn'], packed: ['Packed', 'info'], out_for_delivery: ['Out for delivery', 'info'], delivered: ['Delivered', 'ok'], cancelled: ['Cancelled', 'bad'] };
+const NEXT = { placed: 'packed', packed: 'out_for_delivery', out_for_delivery: 'delivered' };
+let audioCtx = null;
+function beep() {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const t = audioCtx.currentTime;
+    [0, 0.25, 0.5].forEach((d, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = [880, 1175, 1568][i]; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.4, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22); o.connect(g).connect(audioCtx.destination); o.start(t + d); o.stop(t + d + 0.25); });
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+GB.riders = async () => { const r = await GB.settings('riders'); return Array.isArray(r) ? r.filter(x => x && x.name) : []; };
 reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon: '🛵', async render(v) {
+  let mode = localStorage.getItem('gb_ord_view') || 'board', seen = null;
+  const sound = () => localStorage.getItem('gb_ord_sound') === '1';
+  const riders = await GB.riders();
   const draw = async () => {
-    const orders = await get('orders', { order: 'created_at', desc: true, limit: 1000 });
+    const orders = await get('orders', { order: 'created_at', desc: true, limit: 500 });
+    const placed = orders.filter(o => o.status === 'placed').map(o => o.order_no);
+    if (seen && placed.some(n => !seen.has(n))) { if (sound()) beep(); toast('🔔 New online order!'); document.title = '🔔 New order · Ganesh Bhandar'; }
+    seen = new Set(placed);
     v.textContent = '';
-    if (S.db.mode === 'local') v.append(h('div', { class: 'banner info' }, 'Online orders from customer accounts arrive here once the cloud backend is connected. Until then, guest orders come to the shop WhatsApp (+91 96411 42426).'));
-    const next = { placed: 'packed', packed: 'out_for_delivery', out_for_delivery: 'delivered' };
-    v.append(table([
-      { k: 'order_no', label: 'Order' }, { k: 'created_at', label: 'Time', v: o => fdt(o.created_at) }, { k: 'name', label: 'Customer' }, { k: 'phone', label: 'Phone' },
-      { k: 'area', label: 'Area', v: o => (o.address || {}).area || '' }, { k: 'n', label: 'Items', num: true, v: o => (o.items || []).length }, { k: 'total', label: 'Total', num: true, money: true, v: o => Number(o.total) },
-      { k: 'payment', label: 'Pay', v: o => o.payment === 'cod' ? 'COD' : 'UPI on delivery' }, { k: 'slot', label: 'Slot' },
-      { k: 'status', label: 'Status', render: o => pill(OST[o.status][0], OST[o.status][1]) },
-      { k: 'act', label: 'Action', noexport: true, render: o => h('span', { class: 'row' }, next[o.status] ? h('button', { class: 'btn sm', type: 'button', onclick: async e => { e.stopPropagation(); await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: next[o.status] }); toast('Status updated'); draw(); } }, '→ ' + OST[next[o.status]][0]) : null,
-        o.status === 'delivered' && can('pos') ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); toBill(o); } }, 'Make bill') : null) }
-    ], orders, { name: 'online-orders', onrow: showOrder, empty: 'No online orders yet.' }));
+    if (S.db.mode === 'local') v.append(h('div', { class: 'banner info' }, 'Online orders from customer accounts arrive here once the cloud backend is connected. Until then, guest orders come to the shop WhatsApp.'));
+    const td = today(), todayDone = o => GBDB.istDate(new Date(o.updated_at || o.created_at)) === td;
+    v.append(h('div', { class: 'tools' },
+      h('div', { class: 'seg', role: 'group' }, [['board', 'Board'], ['riders', 'Riders'], ['table', 'Table']].map(([k, l]) => h('button', { type: 'button', class: 'btn sm ' + (mode === k ? '' : 'ghost'), 'aria-pressed': mode === k, onclick: () => { mode = k; localStorage.setItem('gb_ord_view', k); draw(); } }, l))),
+      h('label', { class: 'sm' }, h('input', { type: 'checkbox', checked: sound(), onchange: e => { localStorage.setItem('gb_ord_sound', e.target.checked ? '1' : '0'); if (e.target.checked) { beep(); toast('Sound alerts on (keep this tab open)'); } } }), ' 🔔 Sound for new orders'),
+      h('span', { class: 'sm mut' }, 'Refreshes every 15 seconds')));
+    const act = o => h('div', { class: 'row' },
+      NEXT[o.status] ? h('button', { class: 'btn sm', type: 'button', onclick: async e => { e.stopPropagation(); try { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: NEXT[o.status] }); toast('Status updated'); } catch (x) { toast(x.message); } draw(); } }, '→ ' + OST[NEXT[o.status]][0]) : null,
+      ['packed', 'out_for_delivery', 'placed'].includes(o.status) ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); assign(o); } }, o.rider ? '🛵 ' + o.rider : 'Assign rider') : null,
+      o.status === 'delivered' && can('pos') ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); toBill(o); } }, 'Make bill') : null);
+    if (mode === 'board') {
+      const cols = [['placed', 'New'], ['packed', 'Packed'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered today']];
+      v.append(h('div', { class: 'kanban' }, cols.map(([st, label]) => { const list = orders.filter(o => o.status === st && (st !== 'delivered' || todayDone(o)));
+        return h('section', { class: 'kcol k-' + st }, h('h3', null, `${label} · ${list.length}`), list.length ? list.map(o => h('article', { class: 'kcard', tabindex: 0, onclick: () => showOrder(o), onkeydown: e => { if (e.key === 'Enter') showOrder(o); } },
+          h('div', { class: 'row sb' }, h('b', null, o.order_no), h('span', { class: 'sm mut' }, fdt(o.created_at).split(', ').pop())),
+          h('div', null, `${o.name} · ${(o.address || {}).area || ''}`), h('div', { class: 'sm mut' }, `${(o.items || []).length} items · ${o.payment === 'cod' ? 'COD' : 'UPI on delivery'} · ${o.slot || ''}${o.sub_id ? ' · monthly ration' : ''}`),
+          h('div', { class: 'row sb' }, h('b', null, rs(o.total)), o.notes ? h('span', { class: 'pill warn' }, 'note') : null), act(o))) : h('p', { class: 'sm mut' }, '—')); })));
+    } else if (mode === 'riders') {
+      const open = orders.filter(o => ['packed', 'out_for_delivery'].includes(o.status));
+      const names = Array.from(new Set(riders.map(r => r.name).concat(open.map(o => o.rider).filter(Boolean))));
+      v.append(h('div', { class: 'cards' }, names.map(n => { const mine = open.filter(o => o.rider === n), cash = mine.filter(o => o.payment === 'cod').reduce((s, o) => s + Number(o.total), 0);
+        return GB.kpi('🛵 ' + n, `${mine.length} orders`, `cash to collect ${rs(cash)}`, mine.length ? 'warn' : ''); }), GB.kpi('Not assigned', open.filter(o => !o.rider).length, 'packed / on the way', open.some(o => !o.rider) ? 'bad' : '')),
+        riders.length ? null : h('p', { class: 'banner info' }, 'Add your delivery boys in Settings → Delivery riders.'),
+        table([{ k: 'rider', label: 'Rider', v: o => o.rider || '— not assigned —' }, { k: 'order_no', label: 'Order' }, { k: 'status', label: 'Status', render: o => pill(OST[o.status][0], OST[o.status][1]) }, { k: 'name', label: 'Customer' }, { k: 'phone', label: 'Phone' },
+          { k: 'addr', label: 'Address', v: o => { const a = o.address || {}; return `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`; } }, { k: 'total', label: 'Collect', num: true, money: true, v: o => o.payment === 'cod' ? Number(o.total) : 0 },
+          { k: 'act', label: '', noexport: true, render: act }], open.sort((a, b) => String(a.rider).localeCompare(String(b.rider))), { name: 'rider-run-sheet', onrow: showOrder, empty: 'No packed or out-for-delivery orders.' }));
+    } else {
+      v.append(table([
+        { k: 'order_no', label: 'Order' }, { k: 'created_at', label: 'Time', v: o => fdt(o.created_at) }, { k: 'name', label: 'Customer' }, { k: 'phone', label: 'Phone' },
+        { k: 'area', label: 'Area', v: o => (o.address || {}).area || '' }, { k: 'n', label: 'Items', num: true, v: o => (o.items || []).length }, { k: 'total', label: 'Total', num: true, money: true, v: o => Number(o.total) },
+        { k: 'payment', label: 'Pay', v: o => o.payment === 'cod' ? 'COD' : 'UPI on delivery' }, { k: 'slot', label: 'Slot' }, { k: 'rider', label: 'Rider' },
+        { k: 'status', label: 'Status', render: o => pill(OST[o.status][0], OST[o.status][1]) }, { k: 'act', label: 'Action', noexport: true, render: act }
+      ], orders, { name: 'online-orders', onrow: showOrder, empty: 'No online orders yet.' }));
+    }
   };
+  async function assign(o) {
+    const opts = [['', '— none —']].concat(riders.map(r => [r.name, r.name + (r.phone ? ' · ' + r.phone : '')]));
+    const f = form([{ k: 'rider', label: 'Delivery rider', type: 'select', opts: opts.some(x => x[0] === o.rider) || !o.rider ? opts : opts.concat([[o.rider, o.rider]]) }, { k: 'other', label: 'Or type a name', max: 80 }], { rider: o.rider || '' });
+    if (await dialog('Assign ' + o.order_no, f, [['Cancel', 'ghost', null], ['Save', '', async () => { const x = f.read(); await S.db.rpc('set_order_rider', { p_order_no: o.order_no, p_rider: x.other || x.rider || '' }); toast('Rider saved'); }]])) draw();
+  }
   async function showOrder(o) {
     const a = o.address || {};
-    await dialog('Order ' + o.order_no, [h('p', null, `${o.name} · ${o.phone}`), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
+    await dialog('Order ' + o.order_no, [h('p', null, `${o.name} · `, h('a', { href: 'tel:+91' + o.phone }, o.phone)), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
+      o.rider ? h('p', null, '🛵 ' + o.rider) : null,
       table([{ k: 'name', label: 'Item' }, { k: 'size', label: 'Size' }, { k: 'qty', label: 'Qty', num: true }, { k: 'price', label: 'Rate', num: true, money: true }], o.items || [], { name: 'order-' + o.order_no }),
-      h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)} = ${rs(o.total)}`)],
-      [['Close', 'ghost', null], ...Object.keys(OST).filter(s => s !== o.status).map(s => [OST[s][0], s === 'cancelled' ? 'red' : 'o', async () => { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: s }); toast('Updated'); draw(); }])]);
+      h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)}${o.points_used ? ` (incl. ${o.points_used} GB Points)` : ''} = ${rs(o.total)}`),
+      h('p', { class: 'sm mut' }, o.stock_deducted ? 'Stock was reduced when this order was placed (returns to stock if cancelled).' : '')],
+      [['Close', 'ghost', null], ...Object.keys(OST).filter(s => s !== o.status && o.status !== 'cancelled').map(s => [s === 'cancelled' ? 'Cancel order (stock + points return)' : OST[s][0], s === 'cancelled' ? 'red' : 'o', async () => { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: s }); toast('Updated'); draw(); }])]);
   }
   async function toBill(o) {
     const items = await get('items'); const bysku = new Map(items.map(i => [i.sku, i]));
@@ -61,7 +135,23 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
     toast('Bill ' + inv.inv_no + ' created'); pdf(inv);
   }
   await draw();
-  const timer = setInterval(() => { if (location.hash.startsWith('#/orders')) draw(); else clearInterval(timer); }, 30000);
+  const timer = setInterval(() => { if (location.hash.startsWith('#/orders')) draw().catch(() => {}); else { clearInterval(timer); document.title = 'Ganesh Bhandar · Back office'; } }, 15000);
+} });
+
+// ---------------- Monthly ration subscriptions ----------------
+reg({ id: 'subs', title: 'Monthly ration', group: 'Sales', perm: 'orders', icon: '🗓️', async render(v) {
+  if (S.db.mode === 'local') { v.append(h('div', { class: 'banner info' }, 'Customers create monthly ration lists in the app once the cloud backend is connected.')); return; }
+  const [subs, items] = await Promise.all([get('subscriptions', { order: 'next_date' }), get('items')]);
+  const bysku = new Map(items.map(i => [i.sku, i])), td = today(), soon = GBDB.istDate(new Date(Date.now() + 2 * 864e5));
+  const est = s => (s.items || []).reduce((t, i) => t + (bysku.get(i.id) ? Number(bysku.get(i.id).price) * i.qty : 0), 0);
+  const due = subs.filter(s => s.active && s.next_date <= soon);
+  v.append(h('div', { class: 'cards' }, GB.kpi('Active lists', subs.filter(s => s.active).length), GB.kpi('Due in 2 days', due.length, 'make the order, then call to confirm', due.length ? 'warn' : ''), GB.kpi('Monthly value', rs(subs.filter(s => s.active).reduce((t, s) => t + est(s), 0)), 'at today’s prices', 'good')),
+    h('p', { class: 'sm mut' }, '“Create order” makes a normal online order (server prices, stock reduced) and moves the list to next month. Call the customer to confirm before packing.'),
+    table([{ k: 'next_date', label: 'Next', v: s => fd(s.next_date), render: s => h('span', { class: s.active && s.next_date <= td ? 'bad b' : '' }, fd(s.next_date)) }, { k: 'title', label: 'List' }, { k: 'name', label: 'Customer' }, { k: 'phone', label: 'Phone' },
+      { k: 'day_of_month', label: 'Day', num: true }, { k: 'slot', label: 'Slot' }, { k: 'n', label: 'Items', num: true, v: s => (s.items || []).length }, { k: 'est', label: 'Est. ₹', num: true, money: true, v: est },
+      { k: 'active', label: 'Status', render: s => pill(s.active ? 'Active' : 'Paused', s.active ? 'ok' : '') }, { k: 'last_order_no', label: 'Last order' },
+      { k: 'act', label: '', noexport: true, render: s => s.active ? h('button', { class: 'btn sm', type: 'button', onclick: async e => { e.stopPropagation(); if (!await GB.confirmDlg('Create this month’s order?', `${s.name} · ${s.title} · about ${rs(est(s))}`)) return; try { const o = await S.db.rpc('create_sub_order', { p_sub: s.id }); toast('Order ' + o.order_no + ' created'); location.hash = '#/orders'; } catch (x) { toast(x.message); } } }, 'Create order') : null }],
+      subs, { name: 'monthly-ration', empty: 'No monthly ration lists yet. Customers make them in the app (Account → Monthly ration).' }));
 } });
 
 // ---------------- POS counter billing ----------------

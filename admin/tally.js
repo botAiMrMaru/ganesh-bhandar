@@ -25,8 +25,8 @@ function pdate(v) {
 }
 const CAT_GUESS = [[/ghee|oil|tel\b/i, 'oil'], [/dal|pulse|rajma|chana|moong|masoor|arhar|toor|urad/i, 'dals'], [/masala|spice|haldi|mirch|jeera|dhania|elaichi|posto|hing|turmeric|chilli|coriander|cumin/i, 'spices'],
   [/kaju|badam|almond|cashew|dry ?fruit|magaj|kishmish|raisin|pista|walnut|akhrot/i, 'dryfruits'], [/atta|maida|suji|besan|rice|chawal|sugar|cheeni|flour|salt|poha/i, 'staples'], [/biscuit|namkeen|snack|chips|bhujia|noodle|maggi/i, 'snacks'],
-  [/tea|chai|coffee|drink|juice|cola/i, 'beverages'], [/milk|curd|dahi|paneer|butter|bread|egg|cheese/i, 'dairy'], [/soap|shampoo|paste|cream|hair|tooth/i, 'personal'], [/detergent|cleaner|vim|harpic|lizol|surf|phenyl|broom/i, 'household'], [/agarbatti|dhoop|kapoor|camphor|diya|pooja|roli|kumkum/i, 'pooja']];
-const guessCat = (name, grp) => { const s = name + ' ' + (grp || ''); for (const [re, c] of CAT_GUESS) if (re.test(s)) return c; return 'other'; };
+  [/tea|chai|coffee|drink|juice|cola/i, 'beverages'], [/soap|shampoo|paste|cream|hair|tooth/i, 'personal'], [/detergent|cleaner|vim|harpic|lizol|surf|phenyl|broom/i, 'household'], [/sauce|jam|achar|pickle|noodle|maggi|pasta|honey|vinegar|oats/i, 'grocery'], [/agarbatti|dhoop|kapoor|camphor|diya|pooja|roli|kumkum|sindoor|chandan|puja|hawan|moli|batti/i, 'pooja']];
+const guessCat = (name, grp) => { const s = name + ' ' + (grp || ''); for (const [re, c] of CAT_GUESS) if (re.test(s)) return c; return 'daily'; };
 
 // ---------- targets & header synonyms ----------
 const TARGETS = {
@@ -70,7 +70,7 @@ async function readSheet(file) {
   const KW = ['particulars', 'name', 'quantity', 'qty', 'rate', 'value', 'under', 'group', 'opening', 'closing', 'date', 'vch', 'voucher', 'debit', 'credit', 'gstin', 'mobile', 'unit', 'hsn', 'mrp', 'alias', 'amount'];
   let hi = 0, best = 0;
   for (let i = 0; i < Math.min(30, aoa.length); i++) { const n = aoa[i].filter(c => typeof c === 'string' && KW.some(k => normName(c).split(' ').includes(k) || normName(c).startsWith(k))).length; if (n > best) { best = n; hi = i; } if (n >= 3) break; }
-  const isSub = r => r && r.filter(c => /^(quantity|rate|value|qty)$/i.test(String(c).trim())).length >= 2 && !r.some(c => /particulars|name/i.test(String(c)));
+  const isSub = r => r && r.filter(c => /^(quantity|rate|value|qty|from|less than|per|disc.*|discount.*)$/i.test(String(c).trim())).length >= 2 && !r.some(c => /particulars|name/i.test(String(c)));
   if (hi > 0 && isSub(aoa[hi])) hi--;
   let headers = aoa[hi].map(c => clean(c, 60));
   // Tally Stock Summary has a 2-row header: "Particulars | Closing Balance" then "Quantity | Rate | Value"
@@ -130,6 +130,7 @@ async function plan(kind, objs, opt) {
   const res = [];
   if (kind === 'stock_items') {
     const items = await get('items'); const bySku = new Map(items.map(i => [String(i.sku).toLowerCase(), i])), byName = new Map(items.map(i => [normName(i.name), i])), seen = new Set();
+    items.forEach(i => { if (i.tally_name) byName.set(normName(i.tally_name), i); });
     for (const o of objs) {
       const name = clean(o.name, 120); if (!name || /^(grand )?total$/i.test(name)) { res.push({ st: 'skip', why: 'no name / total row', o }); continue; }
       const q = pnum(o.qty), r = pnum(o.rate), val = pnum(o.value), mrp = pnum(o.mrp), pr = pnum(o.price), g = pnum(o.gst_rate);
@@ -140,13 +141,13 @@ async function plan(kind, objs, opt) {
       let rate = r.n != null ? Math.abs(r.n) : (val.n != null && q.n ? Math.abs(val.n / q.n) : null);
       const row = { name, sku, cat: guessCat(name, o.group), unit: clean(o.unit || q.unit || r.unit || 'pcs', 12).toLowerCase() || 'pcs' };
       if (q.n != null) { row.stock_qty = q.n; row.track_stock = true; }
-      if (rate != null) row.purchase_price = GBDB.r2(rate);
+      if (rate != null) { if (opt.rateAs === 'price' && pr.n == null) row.price = GBDB.r2(rate); else row.purchase_price = GBDB.r2(rate); }
       if (mrp.n != null) row.mrp = Math.abs(mrp.n); if (pr.n != null) row.price = Math.abs(pr.n);
       if (g.n != null && [0, 0.25, 3, 5, 12, 18, 28].includes(g.n)) row.gst_rate = g.n;
       const hsn = String(o.hsn || '').replace(/\D/g, '').slice(0, 8); if (hsn) row.hsn = hsn;
       const bc = String(o.barcode || '').replace(/[^0-9A-Za-z-]/g, ''); if (bc.length >= 4) row.barcode = bc;
-      if (ex) { delete row.cat; res.push({ st: 'update', o, row, id: ex.id, name, before: ex }); }
-      else { row.online = false; const noPrice = row.price == null && row.mrp == null; if (row.price == null) row.price = row.mrp || 0; if (row.mrp == null) row.mrp = row.price || 0; res.push({ st: 'new', o, row, name, why: noPrice ? 'no selling price in file: set it in Inventory before billing' : 'hidden from website until you switch it on' }); }
+      if (ex) { delete row.cat; delete row.name; if (opt.rateAs === 'price' && ex.track_stock === false) delete row.track_stock; res.push({ st: 'update', o, row, id: ex.id, name, before: ex }); }
+      else { row.tally_name = name; row.online = !!opt.live && (row.price || 0) > 0; const noPrice = row.price == null && row.mrp == null; if (row.price == null) row.price = row.mrp || 0; if (row.mrp == null) row.mrp = row.price || 0; res.push({ st: 'new', o, row, name, why: noPrice ? 'no selling price in file: hidden until you set a price in Inventory' : row.online ? 'goes on the website now' : 'hidden from website until you switch it on' }); }
     }
   } else if (kind === 'parties') {
     const [cs, ss] = await Promise.all([get('customers'), get('suppliers')]); const cN = new Map(cs.map(c => [normName(c.name), c])), sN = new Map(ss.map(s => [normName(s.name), s])), seen = new Set();
@@ -253,11 +254,15 @@ reg({ id: 'tally', title: 'Tally import', group: 'Data', perm: 'import', icon: '
     const dupSel = h('select', { class: 'inp sm', 'aria-label': 'Duplicates' }, h('option', { value: 'update' }, 'Update existing records'), h('option', { value: 'skip' }, 'Skip existing records'));
     const otherSel = h('select', { class: 'inp sm', 'aria-label': 'Other ledger groups' }, h('option', { value: 'skip' }, 'Skip other groups (bank, expenses…)'), h('option', { value: 'customer' }, 'Import other groups as customers'));
     const udh = h('input', { type: 'checkbox', id: 'opt-udh' }), stk = h('input', { type: 'checkbox', id: 'opt-stk' });
+    const isPL = /price ?list/.test(src.hint || '') || src.headers && src.headers.some(x => /less than|applicable from|price level/i.test(x));
+    const rateSel = h('select', { class: 'inp sm', 'aria-label': 'Rate column means' }, h('option', { value: 'price', selected: true }, 'Selling price (shown on website)'), h('option', { value: 'cost' }, 'Purchase cost (private)'));
+    const live = h('input', { type: 'checkbox', id: 'opt-live', checked: true });
     box.append(h('div', { class: 'steps' }, ['1 Choose file', '2 Map columns', '3 Preview', '4 Import'].map((s, i) => h('span', { class: i === 1 ? 'on' : '' }, s))),
       h('div', { class: 'tools' }, h('b', null, src.file), kindSel), mapBox,
       h('div', { class: 'tools', style: null }, h('label', { class: 'sm' }, 'If a record already exists: '), dupSel, h('label', { class: 'sm' }, 'Ledger groups: '), otherSel),
+      h('div', { class: 'tools' }, h('label', { class: 'sm' }, 'Stock items: the “Rate” column is the '), rateSel, h('label', { class: 'sm', for: 'opt-live' }, live, ' Put new items with a price straight on the website' + (isPL ? ' (Price List detected)' : ''))),
       h('div', { class: 'tools' }, h('label', { class: 'sm', for: 'opt-udh' }, udh, ' Vouchers: post party sales to udhaar ledger'), h('label', { class: 'sm', for: 'opt-stk' }, stk, ' Vouchers: reduce stock for item lines (leave off if you also import the current Stock Summary)')),
-      h('button', { class: 'btn', type: 'button', onclick: async () => { const kind = kindSel.value; const opt = { dup: dupSel.value, otherAs: otherSel.value === 'customer' ? 'customer' : 'skip', udhaar: udh.checked, stock: stk.checked };
+      h('button', { class: 'btn', type: 'button', onclick: async () => { const kind = kindSel.value; const opt = { dup: dupSel.value, otherAs: otherSel.value === 'customer' ? 'customer' : 'skip', udhaar: udh.checked, stock: stk.checked, rateAs: rateSel.value, live: live.checked };
         if (!src.xml && TARGETS[kind].fields.some(([k, l]) => l.endsWith('*') && map[k] == null)) return toast('Map the fields marked *');
         const objs = rowsToObjects(src, kind, map); const P = await plan(kind, objs, opt); preview(src, kind, P, opt); } }, 'Preview →'));
   }
@@ -267,7 +272,7 @@ reg({ id: 'tally', title: 'Tally import', group: 'Data', perm: 'import', icon: '
     box.append(h('div', { class: 'steps' }, ['1 Choose file', '2 Map columns', '3 Preview', '4 Import'].map((s, i) => h('span', { class: i === 2 ? 'on' : '' }, s))),
       h('div', { class: 'cards' }, GB.kpi('New', c('new'), '', 'good'), GB.kpi('Already exist', c('update'), opt.dup === 'update' ? 'will update' : 'will skip'), GB.kpi('Duplicates', c('dup'), 'skipped', 'warn'), GB.kpi('Skipped', c('skip')), GB.kpi('Errors', c('err'), '', c('err') ? 'bad' : '')),
       table([{ k: 'st', label: 'Status', render: p => pill(st[p.st][0], st[p.st][1]), v: p => p.st }, { k: 'name', label: 'Name / ref', v: p => p.name || p.ref || (p.o && (p.o.name || p.o.no)) || '' },
-        { k: 'what', label: 'Details', v: p => p.row ? (kind === 'stock_items' ? `qty ${p.row.stock_qty ?? '—'} ${p.row.unit || ''} · cost ${p.row.purchase_price ?? '—'} · ${p.row.cat || ''}` : `${p.to} · ${p.row.phone || ''} · opening ${p.opening || 0}`) : p.kindV ? `${p.kindV} ${p.date} ${rs(p.amount)} ${p.party || ''}${p.lines && p.lines.length ? ' · ' + p.lines.length + ' items' : ''}` : '' },
+        { k: 'what', label: 'Details', v: p => p.row ? (kind === 'stock_items' ? `qty ${p.row.stock_qty ?? '—'} ${p.row.unit || ''} · price ${p.row.price ?? '—'} · cost ${p.row.purchase_price ?? '—'} · ${p.row.cat || ''}${p.row.online ? ' · on website' : ''}` : `${p.to} · ${p.row.phone || ''} · opening ${p.opening || 0}`) : p.kindV ? `${p.kindV} ${p.date} ${rs(p.amount)} ${p.party || ''}${p.lines && p.lines.length ? ' · ' + p.lines.length + ' items' : ''}` : '' },
         { k: 'why', label: 'Note', v: p => p.why || (p.st === 'update' ? 'matches an existing record' : '') }], P, { name: 'import-preview', limit: 1000 }),
       h('div', { class: 'tools', style: null }, h('button', { class: 'btn ghost', type: 'button', onclick: () => mapStep(src) }, '← Back'),
         h('button', { class: 'btn', type: 'button', disabled: !(c('new') + (opt.dup === 'update' ? c('update') : 0)), onclick: async e => { e.target.disabled = true; e.target.textContent = 'Importing…';

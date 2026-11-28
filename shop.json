@@ -1,12 +1,28 @@
 {
-  "_readme": "Shop details used across the website and app. Values marked FILL_ are still needed from Sohit. Everything else came from Sohit's reference design file. Numbers: digits only with country code.",
+  "_readme": "Shop details used across the website and app. Values starting with FILL_ are still needed from Sohit and stay hidden on the site until filled (UPI ID, bank details). Numbers: digits only with country code.",
   "name": "GB Ganesh Bhandar",
   "short_name": "Ganesh Bhandar",
   "name_hi": "जीबी गणेश भंडार",
   "established": 1988,
   "tagline": "Wholesale & Retail Grocery, Spices & Dry Fruits · Siliguri",
   "tagline_hi": "थोक और खुदरा किराना, मसाले और ड्राई फ्रूट्स · सिलीगुड़ी",
-  "owner_names": "FILL_OWNER_NAMES",
+  "owner_names": "Sohit Agarwal",
+  "heritage": {
+    "title": "Three generations of trust",
+    "title_hi": "तीन पीढ़ियों का भरोसा",
+    "founded": 1988,
+    "founders": [
+      "Daluram Agarwal",
+      "Sawarmal Agarwal"
+    ],
+    "founders_hi": [
+      "दालूराम अग्रवाल",
+      "सांवरमल अग्रवाल"
+    ],
+    "founders_relation": "Sohit's father and uncle",
+    "owner": "Sohit Agarwal",
+    "owner_hi": "सोहित अग्रवाल"
+  },
   "address": "GB Ganesh Bhandar, Station Feeder Road, Ward 27, Mahananda Para (Mahabirsthan), Siliguri, West Bengal 734004",
   "address_short": "Station Feeder Rd, Mahananda Para",
   "city": "Siliguri",
@@ -18,42 +34,192 @@
   "email": "ganeshbhandarslg@gmail.com",
   "gstin": "19BRBPA0065N3ZT",
   "gst_note": "Composition Scheme · Bill of Supply",
-  "fssai": "FILL_FSSAI_LICENCE_NO",
   "upi_id": "FILL_UPI_ID",
+  "bank": {
+    "account_name": "FILL_BANK_ACCOUNT_NAME",
+    "bank_name": "FILL_BANK_NAME",
+    "account_no": "FILL_BANK_ACCOUNT_NO",
+    "ifsc": "FILL_BANK_IFSC"
+  },
   "google_rating": 4.3,
   "google_reviews": 15,
   "maps_url": "https://www.google.com/maps/search/?api=1&query=GB+Ganesh+Bhandar+Station+Feeder+Road+Mahananda+Para+Siliguri",
-  "hours": { "days": [1,2,3,4,5,6], "open": "10:00", "close": "20:04", "label": "Mon–Sat, 10:00 AM–8:04 PM", "label_hi": "सोम–शनि, सुबह 10:00 – रात 8:04", "closed_label": "Sunday closed" },
-  "delivery": { "fee": 25, "free_above": 299, "min_order": 99, "express_minutes": 30, "express_areas": ["Mahananda Para","Mahabirsthan","Station Feeder Road"] },
+  "hours": {
+    "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "open": "10:00",
+    "close": "20:04",
+    "label": "Mon–Sat, 10:00 AM–8:04 PM",
+    "label_hi": "सोम–शनि, सुबह 10:00 – रात 8:04",
+    "closed_label": "Sunday closed"
+  },
+  "delivery": {
+    "fee": 25,
+    "free_above": 299,
+    "min_order": 99,
+    "express_minutes": 30,
+    "express_areas": [
+      "Mahananda Para",
+      "Mahabirsthan",
+      "Station Feeder Road"
+    ]
+  },
   "delivery_areas": [
-    { "name": "Mahananda Para", "eta": "Same-day delivery (1–3 hrs)", "note": "Direct dispatch from our Station Feeder Road store." },
-    { "name": "Mahabirsthan", "eta": "Same-day delivery (1–2 hrs)", "note": "Priority local retail & wholesale dispatch." },
-    { "name": "Station Feeder Road", "eta": "Same-day delivery (1–2 hrs)", "note": "Walk-in pickup or fast local doorstep drop." },
-    { "name": "Khalpara", "eta": "Same-day delivery (2–3 hrs)", "note": "Regular daily delivery route for retail & B2B." },
-    { "name": "Sevoke Road", "eta": "Same-day / Next-morning slot", "note": "Afternoon & evening delivery batches available." },
-    { "name": "Hill Cart Road", "eta": "Same-day / Next-morning slot", "note": "Ideal for restaurants, offices, and family orders." },
-    { "name": "Pradhan Nagar", "eta": "Same-day / Next-morning slot", "note": "Confirm morning or evening slot on WhatsApp." },
-    { "name": "Ganganagar", "eta": "Same-day delivery (2–4 hrs)", "note": "Regular household & bulk supply coverage." },
-    { "name": "Matigara & Nearby", "eta": "Next-day / Scheduled B2B slot", "note": "Best for monthly ration & institutional bulk orders." }
+    {
+      "name": "Mahananda Para",
+      "eta": "Same-day delivery (1–3 hrs)",
+      "note": "Direct dispatch from our Station Feeder Road store."
+    },
+    {
+      "name": "Mahabirsthan",
+      "eta": "Same-day delivery (1–2 hrs)",
+      "note": "Priority local retail & wholesale dispatch."
+    },
+    {
+      "name": "Station Feeder Road",
+      "eta": "Same-day delivery (1–2 hrs)",
+      "note": "Walk-in pickup or fast local doorstep drop."
+    },
+    {
+      "name": "Khalpara",
+      "eta": "Same-day delivery (2–3 hrs)",
+      "note": "Regular daily delivery route for retail & B2B."
+    },
+    {
+      "name": "Sevoke Road",
+      "eta": "Same-day / Next-morning slot",
+      "note": "Afternoon & evening delivery batches available."
+    },
+    {
+      "name": "Hill Cart Road",
+      "eta": "Same-day / Next-morning slot",
+      "note": "Ideal for restaurants, offices, and family orders."
+    },
+    {
+      "name": "Pradhan Nagar",
+      "eta": "Same-day / Next-morning slot",
+      "note": "Confirm morning or evening slot on WhatsApp."
+    },
+    {
+      "name": "Ganganagar",
+      "eta": "Same-day delivery (2–4 hrs)",
+      "note": "Regular household & bulk supply coverage."
+    },
+    {
+      "name": "Matigara & Nearby",
+      "eta": "Next-day / Scheduled B2B slot",
+      "note": "Best for monthly ration & institutional bulk orders."
+    }
   ],
-  "payments": { "cod": true, "upi_on_delivery": true, "online_gateway": false },
+  "payments": {
+    "cod": true,
+    "upi_on_delivery": true,
+    "online_gateway": false
+  },
   "coupons": [
-    { "code": "WELCOME50", "type": "flat", "value": 50, "min": 499, "desc": "₹50 off your first order above ₹499", "desc_hi": "₹499 से ऊपर पहले ऑर्डर पर ₹50 की छूट" },
-    { "code": "BHANDAR10", "type": "pct", "value": 10, "max": 100, "min": 999, "desc": "10% off up to ₹100 on orders above ₹999", "desc_hi": "₹999 से ऊपर ऑर्डर पर 10% (अधिकतम ₹100) छूट" },
-    { "code": "SINCE1988", "type": "flat", "value": 88, "min": 1288, "desc": "₹88 off above ₹1,288: our since-1988 offer", "desc_hi": "₹1,288 से ऊपर ₹88 की छूट" }
+    {
+      "code": "WELCOME50",
+      "type": "flat",
+      "value": 50,
+      "min": 499,
+      "desc": "₹50 off your first order above ₹499",
+      "desc_hi": "₹499 से ऊपर पहले ऑर्डर पर ₹50 की छूट"
+    },
+    {
+      "code": "BHANDAR10",
+      "type": "pct",
+      "value": 10,
+      "max": 100,
+      "min": 999,
+      "desc": "10% off up to ₹100 on orders above ₹999",
+      "desc_hi": "₹999 से ऊपर ऑर्डर पर 10% (अधिकतम ₹100) छूट"
+    },
+    {
+      "code": "SINCE1988",
+      "type": "flat",
+      "value": 88,
+      "min": 1288,
+      "desc": "₹88 off above ₹1,288: our since-1988 offer",
+      "desc_hi": "₹1,288 से ऊपर ₹88 की छूट"
+    }
   ],
   "festive": [
-    { "from": "11-15", "to": "01-20", "title": "Winter Kitchen Fest", "title_hi": "विंटर किचन फ़ेस्ट", "text": "Ghee, dry fruits & gajak-season staples. Use SINCE1988 on big orders.", "text_hi": "घी, ड्राई फ्रूट्स और सर्दियों का सामान। बड़े ऑर्डर पर SINCE1988।", "cats": ["dryfruits","oil"] },
-    { "from": "02-20", "to": "03-20", "title": "Holi Specials", "title_hi": "होली स्पेशल", "text": "Snacks, sweets ingredients & party packs.", "text_hi": "नमकीन, मिठाई का सामान और पार्टी पैक।", "cats": ["snacks","dryfruits"] },
-    { "from": "09-15", "to": "11-14", "title": "Durga Puja & Diwali Bazaar", "title_hi": "दुर्गा पूजा और दिवाली बाज़ार", "text": "Pooja kits, ghee, dry fruit gifting and sweets supplies.", "text_hi": "पूजा किट, घी, ड्राई फ्रूट गिफ़्टिंग।", "cats": ["pooja","dryfruits","oil"] }
+    {
+      "from": "11-15",
+      "to": "01-20",
+      "title": "Winter Kitchen Fest",
+      "title_hi": "विंटर किचन फ़ेस्ट",
+      "text": "Ghee, dry fruits & gajak-season staples. Use SINCE1988 on big orders.",
+      "text_hi": "घी, ड्राई फ्रूट्स और सर्दियों का सामान। बड़े ऑर्डर पर SINCE1988।",
+      "cats": [
+        "dryfruits",
+        "oil"
+      ]
+    },
+    {
+      "from": "02-20",
+      "to": "03-20",
+      "title": "Holi Specials",
+      "title_hi": "होली स्पेशल",
+      "text": "Snacks, sweets ingredients & party packs.",
+      "text_hi": "नमकीन, मिठाई का सामान और पार्टी पैक।",
+      "cats": [
+        "snacks",
+        "dryfruits"
+      ]
+    },
+    {
+      "from": "09-15",
+      "to": "11-14",
+      "title": "Durga Puja & Diwali Bazaar",
+      "title_hi": "दुर्गा पूजा और दिवाली बाज़ार",
+      "text": "Pooja kits, ghee, dry fruit gifting and sweets supplies.",
+      "text_hi": "पूजा किट, घी, ड्राई फ्रूट गिफ़्टिंग।",
+      "cats": [
+        "pooja",
+        "dryfruits",
+        "oil"
+      ]
+    }
   ],
   "faqs": [
-    { "q": "How fast do I get a B2B wholesale quotation?", "a": "Share your requirement list via WhatsApp (+91 96411 42426) or the B2B form and we send a clear, itemized Bill of Supply quotation within 24 hours (often within a couple of hours during store timings).", "ref": true },
-    { "q": "What payment methods do you accept?", "a": "Cash on Delivery and UPI on delivery (GPay, PhonePe, Paytm) for home orders. NEFT/IMPS bank transfer for institutional and bulk orders, and cash at the store. We never ask for card details on this website.", "ref": true },
-    { "q": "Can I order items that are not shown in the catalog?", "a": "Yes! We stock a full range of daily kirana, branded packaged foods, rice, pulses, and dry fruits. Add a note at checkout or simply WhatsApp a photo of your handwritten list.", "ref": true },
-    { "q": "Are you open on Sundays?", "a": "Our store is open Monday to Saturday from 10:00 AM to 8:04 PM and closed on Sundays. You can still place an order or message your list on Sunday and we will confirm it Monday morning.", "ref": true },
-    { "q": "Do I need an account?", "a": "No. You can order as a guest on WhatsApp. A free account (email + mobile) saves your addresses, order history and one-tap reorder, and shows live order status." },
-    { "q": "Are prices final?", "a": "Online prices are today's shop prices. Loose and wholesale rates can change with the daily mandi; we confirm any change before packing." },
-    { "q": "Can I return something?", "a": "Yes. Tell us at delivery or within 24 hours for damaged, wrong or expired items. See the Refund & Return policy." }
+    {
+      "q": "How fast do I get a B2B wholesale quotation?",
+      "a": "Share your requirement list via WhatsApp (+91 96411 42426) or the B2B form and we send a clear, itemized Bill of Supply quotation within 24 hours (often within a couple of hours during store timings).",
+      "ref": true
+    },
+    {
+      "q": "What payment methods do you accept?",
+      "a": "Cash on Delivery and UPI on delivery (GPay, PhonePe, Paytm) for home orders. NEFT/IMPS bank transfer for institutional and bulk orders, and cash at the store. We never ask for card details on this website.",
+      "ref": true
+    },
+    {
+      "q": "Can I order items that are not shown in the catalog?",
+      "a": "Yes! We stock a full range of daily kirana, branded packaged foods, rice, pulses, and dry fruits. Add a note at checkout or simply WhatsApp a photo of your handwritten list.",
+      "ref": true
+    },
+    {
+      "q": "Are you open on Sundays?",
+      "a": "Our store is open Monday to Saturday from 10:00 AM to 8:04 PM and closed on Sundays. You can still place an order or message your list on Sunday and we will confirm it Monday morning.",
+      "ref": true
+    },
+    {
+      "q": "Do I need an account?",
+      "a": "No. You can order as a guest on WhatsApp. A free account (email + mobile) saves your addresses, order history and one-tap reorder, and shows live order status."
+    },
+    {
+      "q": "Are prices final?",
+      "a": "Online prices are today's shop prices. Loose and wholesale rates can change with the daily mandi; we confirm any change before packing."
+    },
+    {
+      "q": "Can I return something?",
+      "a": "Yes. Tell us at delivery or within 24 hours for damaged, wrong or expired items. See the Refund & Return policy."
+    }
   ]
 }

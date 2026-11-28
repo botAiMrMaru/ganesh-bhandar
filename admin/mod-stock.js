@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const { h, rs, num, today, fd, fdt, toast, S, can, dialog, form, table, kpi, panel, pill, reg, get, confirmDlg, download } = GB;
-const CATS = [['staples', 'Atta, Rice & Sugar'], ['dals', 'Dals & Pulses'], ['oil', 'Oil & Ghee'], ['spices', 'Masala & Spices'], ['dryfruits', 'Dry Fruits'], ['snacks', 'Snacks & Biscuits'], ['beverages', 'Tea, Coffee & Drinks'], ['dairy', 'Dairy & Bread'], ['personal', 'Personal Care'], ['household', 'Household'], ['pooja', 'Pooja Items'], ['other', 'Other']];
+const CATS = [['staples', 'Atta, Rice, Sugar & Salt'], ['dals', 'Dals, Pulses & Grains'], ['oil', 'Oil & Ghee'], ['spices', 'Masala, Spices & Herbs'], ['dryfruits', 'Dry Fruits & Seeds'], ['snacks', 'Snacks, Biscuits & Sweets'], ['beverages', 'Tea, Coffee & Drinks'], ['grocery', 'Packaged Food, Sauces & Pickles'], ['household', 'Cleaning & Household'], ['personal', 'Personal Care & Health'], ['pooja', 'Pooja Samagri'], ['daily', 'Daily Needs & General'], ['other', 'Other']];
 const UNITS = ['pcs', 'kg', 'g', 'L', 'ml', 'pkt', 'box', 'tin', 'jar', 'bag', 'dozen', 'bottle', 'carton'];
 const margin = i => Number(i.price) > 0 && Number(i.purchase_price) > 0 ? Math.round((Number(i.price) - Number(i.purchase_price)) / Number(i.price) * 1000) / 10 : null;
 const ITEM_FIELDS = [

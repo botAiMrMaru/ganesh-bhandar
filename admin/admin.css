@@ -77,3 +77,16 @@ dialog h2{font-size:17px;margin-bottom:8px}.dlgf{display:flex;justify-content:fl
 .banner.info{background:#eff6ff;border-color:#bfdbfe}
 .empty{padding:30px;text-align:center;color:var(--mut)}
 @media print{aside,.tbar,.tools,.noprint{display:none!important}main#view{padding:0}}
+/* v3: order board */
+.seg{display:inline-flex;gap:4px}
+.sb{justify-content:space-between}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.kcol{background:#f5f5f4;border-radius:12px;padding:8px;min-height:120px}
+.kcol h3{font-size:13px;margin:2px 4px 8px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.k-placed{background:#fffbeb}.k-placed h3{color:#92400e}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer;display:grid;gap:4px;font-size:13px}
+.kcard:focus-visible{outline:2px solid var(--g)}
+.k-placed .kcard{border-left:4px solid var(--y);animation:kin .4s ease}
+@keyframes kin{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:760px){.kanban{grid-template-columns:repeat(4,78vw);scroll-snap-type:x mandatory}.kcol{scroll-snap-align:start}}
+@media (prefers-reduced-motion:reduce){.k-placed .kcard{animation:none}}
