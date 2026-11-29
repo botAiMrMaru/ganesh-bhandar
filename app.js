@@ -38,7 +38,7 @@ const T = {
     addPack: '+ Add pack', estTotal: 'Pack total', offersT: 'Offers & coupons', story: 'Our story', since: 'Since 1988', storyT: 'Three generations of trust',
     storyP: 'GB Ganesh Bhandar opened its doors in 1988 on Station Feeder Road, Mahananda Para (Mahabirsthan). We have served Siliguri families, caterers, restaurants and charitable trusts ever since: pure spices, fresh dals and atta, cooking oils, ghee tins and dry fruits, at fair retail and wholesale rates.',
     years: 'years serving Siliguri', skus: 'everyday items', rating: 'on Google', openNow: 'Open now', closedNow: 'Closed now', closes: 'Closes', opens: 'Opens at', opensTomorrow: 'Opens tomorrow',
-    hours: 'Store hours & location', directions: 'Get directions', call: 'Call store', waOrder: 'Order on WhatsApp', b2b: 'B2B wholesale quote',
+    hours: 'Store hours & location', directions: 'Get directions', mapsOpen: 'Open on Google Maps', shareShop: 'Share shop', call: 'Call store', waOrder: 'Order on WhatsApp', b2b: 'B2B wholesale quote',
     delivery: 'Home delivery across Siliguri', deliverySub: 'Skip carrying heavy ration bags. Order here or send your list on WhatsApp.', tapArea: 'Tap your area',
     step1: 'Send your list', step1d: 'Add items here, or WhatsApp a photo of your written list.', step2: 'We confirm', step2d: 'We confirm today’s rates and your delivery slot.', step3: 'Doorstep delivery', step3d: 'Packed cleanly at our store. Pay cash or UPI on delivery.',
     faq: 'Frequently asked questions', cartEmpty: 'Your cart is empty', cartEmptyD: 'Add atta, dal, masala and more. Free delivery above ', startShop: 'Start shopping',
@@ -65,7 +65,7 @@ const T = {
     addPack: '+ पैक जोड़ें', estTotal: 'पैक कुल', offersT: 'ऑफ़र और कूपन', story: 'हमारी कहानी', since: '1988 से', storyT: 'तीन पीढ़ियों का भरोसा',
     storyP: 'जीबी गणेश भंडार 1988 में स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) में खुला। तब से हम सिलीगुड़ी के परिवारों, कैटरर्स, रेस्टोरेंट और ट्रस्टों की सेवा कर रहे हैं: शुद्ध मसाले, ताज़ी दालें और आटा, खाने का तेल, घी के टिन और ड्राई फ्रूट्स, सही खुदरा और थोक दाम पर।',
     years: 'साल से सिलीगुड़ी की सेवा', skus: 'रोज़ की चीज़ें', rating: 'गूगल पर', openNow: 'अभी खुला है', closedNow: 'अभी बंद है', closes: 'बंद होगा', opens: 'खुलेगा', opensTomorrow: 'कल खुलेगा',
-    hours: 'दुकान का समय और पता', directions: 'रास्ता देखें', call: 'कॉल करें', waOrder: 'व्हाट्सऐप पर ऑर्डर', b2b: 'B2B थोक कोटेशन',
+    hours: 'दुकान का समय और पता', directions: 'रास्ता देखें', mapsOpen: 'गूगल मैप पर खोलें', shareShop: 'दुकान शेयर करें', call: 'कॉल करें', waOrder: 'व्हाट्सऐप पर ऑर्डर', b2b: 'B2B थोक कोटेशन',
     delivery: 'पूरे सिलीगुड़ी में होम डिलीवरी', deliverySub: 'भारी राशन बैग उठाने की ज़रूरत नहीं। यहाँ ऑर्डर करें या व्हाट्सऐप पर लिस्ट भेजें।', tapArea: 'अपना इलाका चुनें',
     step1: 'लिस्ट भेजें', step1d: 'यहाँ सामान जोड़ें या लिखी हुई लिस्ट की फ़ोटो व्हाट्सऐप करें।', step2: 'हम पक्का करेंगे', step2d: 'आज का रेट और डिलीवरी का समय पक्का करेंगे।', step3: 'घर तक डिलीवरी', step3d: 'दुकान पर साफ़ पैकिंग। डिलीवरी पर नकद या UPI।',
     faq: 'अक्सर पूछे जाने वाले सवाल', cartEmpty: 'आपका कार्ट खाली है', cartEmptyD: 'आटा, दाल, मसाले और बहुत कुछ जोड़ें। फ्री डिलीवरी ', startShop: 'खरीदारी शुरू करें',
@@ -366,6 +366,15 @@ function openWA(text) {
 $('#waCopy').addEventListener('click', () => copy($('#waText').value));
 $('#waClose').addEventListener('click', () => $('#waDlg').close());
 function copy(txt) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied')).catch(() => toast('Could not copy. Long-press to copy.')); }
+async function shareShop() {
+  const url = location.origin + location.pathname.replace(/index\.html$/, '');
+  const title = SHOP.short_name || SHOP.name;
+  const text = lang === 'hi'
+    ? `${SHOP.name_hi || SHOP.name}, सिलीगुड़ी (1988 से)। ऑनलाइन ऑर्डर करें:`
+    : `${SHOP.name}, Siliguri (since ${SHOP.established}). Order groceries online:`;
+  if (navigator.share) { try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copy(text + '\n' + url);
+}
 
 // ---------- sections ----------
 function sec(title, link, ...kids) { return h('section', { class: 'sec' }, h('h2', null, h('span', null, title), link ? h('a', { href: link[1] }, link[0]) : null), ...kids); }
@@ -454,7 +463,8 @@ function hoursSec() {
     h('ul', { class: 'small', style: null }, days.map((d, i) => h('li', { class: i === today ? 'green' : '' }, `${d}${i === today ? ' (today)' : ''}: ${openDays().includes(i) ? clock(SHOP.hours.open) + ' – ' + clock(SHOP.hours.close) : 'Closed'}`))),
     h('p', { class: 'small', style: null }, SHOP.address),
     h('p', { class: 'small muted' }, `Mobile/WhatsApp ${SHOP.phone_display}${SHOP.alt_phone_display ? ' · Alt ' + SHOP.alt_phone_display : ''} · Landline ${SHOP.landline} · ${SHOP.email}`),
-    h('div', { class: 'row', style: null }, h('a', { class: 'btn o', href: SHOP.maps_url, target: '_blank', rel: 'noopener noreferrer' }, t('directions')), h('a', { class: 'btn g', href: 'tel:+' + SHOP.phone }, t('call')), h('a', { class: 'btn o', href: '#/contact' }, lang === 'hi' ? 'नक्शा' : 'Map')));
+    h('div', { class: 'row', style: null }, h('a', { class: 'btn g', href: SHOP.maps_url, target: '_blank', rel: 'noopener noreferrer' }, t('mapsOpen')), h('button', { class: 'btn o', type: 'button', onclick: shareShop }, t('shareShop'))),
+    h('div', { class: 'row', style: null }, h('a', { class: 'btn o', href: 'tel:+' + SHOP.phone }, t('call')), h('a', { class: 'btn o', href: '#/contact' }, lang === 'hi' ? 'नक्शा' : 'Map')));
 }
 function footerEl() {
   return h('footer', null, h('div', { class: 'wrap' },
@@ -836,7 +846,7 @@ function installCard() { return h('div', { class: 'install fade-in' }, h('img', 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // shared helpers for features.js (same page, same origin; no secrets here)
-window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, field, err, reorder, route, placeholder, submitSearch, refreshBill, hoursState, openDays, clock, unitFor, closedNote, applyLang, upiLink, setCart: v => { cart = v; },
+window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, shareShop, field, err, reorder, route, placeholder, submitSearch, refreshBill, hoursState, openDays, clock, unitFor, closedNote, applyLang, upiLink, setCart: v => { cart = v; },
   get SHOP() { return SHOP; }, get CAT() { return CAT; }, get P() { return P; }, get cart() { return cart; }, set cart(v) { cart = v; }, get sb() { return sb; }, get user() { return user; },
   get profile() { return profile; }, get lang() { return lang; }, MAXQ, PHONE, PIN };
 init().catch(e => { console.error(e); $('#view').textContent = 'Could not load the shop. Please check your internet and refresh.'; });
