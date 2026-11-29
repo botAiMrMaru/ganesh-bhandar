@@ -1,0 +1,38 @@
+{
+  "name": "Ganesh Bhandar Back Office",
+  "short_name": "Back Office",
+  "description": "Private back office for Ganesh Bhandar shop staff. Orders, stock, bills and reports.",
+  "start_url": "/ganesh-bhandar/admin/",
+  "scope": "/ganesh-bhandar/admin/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f3f22",
+  "theme_color": "#0f3f22",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/ganesh-bhandar/admin/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ganesh-bhandar/admin/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ganesh-bhandar/admin/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/ganesh-bhandar/admin/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

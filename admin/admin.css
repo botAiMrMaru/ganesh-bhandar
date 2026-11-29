@@ -92,3 +92,7 @@ dialog h2{font-size:17px;margin-bottom:8px}.dlgf{display:flex;justify-content:fl
 @media (prefers-reduced-motion:reduce){.k-placed .kcard{animation:none}}
 
 a.plain{color:inherit;text-decoration:none}a.plain .kpi{cursor:pointer}
+
+.pcapp{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+.pcapp a{color:var(--g);font-weight:700;text-decoration:none}
+.pcapp a:hover{text-decoration:underline}
