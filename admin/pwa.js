@@ -7,7 +7,7 @@
   try {
     const standalone = window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true
-      || /GaneshBhandarBackOffice/.test(navigator.userAgent);
+      || /GaneshBhandarBackOffice/.test(navigator.userAgent) || /GaneshBhandarAdminApp/.test(navigator.userAgent);
     if (standalone) {
       const wrap = document.getElementById('pcAppWrap');
       if (wrap) wrap.hidden = true;

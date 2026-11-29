@@ -77,7 +77,7 @@ reg({ id: 'inventory', title: 'Inventory', group: 'Stock', perm: 'inventory', ic
   const tab = q.get('t') || 'items', flt = q.get('f') || '';
   const [items, batches] = await Promise.all([get('items'), get('batches')]);
   const tabs = h('div', { class: 'steps' }, [['items', 'Stock items'], ['batches', 'Batches & expiry'], ['valuation', 'Stock valuation']].map(([k, l]) => h('a', { href: '#/inventory?t=' + k }, h('span', { class: tab === k ? 'on' : '' }, l))));
-  v.append(tabs);
+  v.append(tabs, h('div', { class: 'tools noprint' }, h('button', { class: 'btn sm', type: 'button', onclick: () => GB.scanStock && GB.scanStock() }, '📷 Scan barcode'), h('a', { class: 'btn sm o', href: '#/bulkprice' }, 'Bulk prices'), h('a', { class: 'btn sm o', href: '#/labels' }, 'Price labels'), h('a', { class: 'btn sm ghost', href: '#/expiry' }, 'Expiry dates'), h('a', { class: 'btn sm ghost', href: '#/stockcsv' }, 'Stock from CSV')));
   if (tab === 'items') {
     const low = items.filter(i => i.track_stock && Number(i.stock_qty) <= Number(i.reorder_level));
     const needs = items.filter(i => !Number(i.price) || Number(i.price) <= 0 || i.note === 'needs price');

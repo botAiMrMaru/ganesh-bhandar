@@ -100,3 +100,69 @@ a.plain{color:inherit;text-decoration:none}a.plain .kpi{cursor:pointer}
 .photo-upload{margin:12px 0;padding:12px;border:1px solid var(--line,#e5e0d8);border-radius:12px;background:#fafafa}
 .photo-upload .item-photo-preview{width:160px;height:160px;object-fit:cover;border-radius:12px;background:#fff;display:block;margin:8px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+
+/* plus: mobile + tools */
+.chart-bars{display:flex;align-items:flex-end;gap:3px;height:180px;padding:10px 0 22px;border-bottom:1px solid var(--line)}
+.chart-bars div{flex:1;background:linear-gradient(180deg,#22c55e,#166534);border-radius:4px 4px 0 0;min-height:2px;position:relative;min-width:4px}
+.chart-bars div span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--mut);white-space:nowrap}
+.khelp{line-height:1.8;padding-left:18px}
+.label-sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.plabel{border:1px solid #222;border-radius:6px;padding:8px 8px 4px;text-align:center;break-inside:avoid;background:#fff;color:#111}
+.pl-shop{font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+.pl-name{font-size:13px;font-weight:700;margin:2px 0}
+.pl-mrp{font-size:11px;text-decoration:line-through;color:#57534e}
+.pl-price{font-size:20px;font-weight:800;margin:2px 0}
+.plabel .bc{max-width:100%;height:56px;margin:0 auto;display:block}
+.scan-video{width:100%;max-height:240px;background:#111;border-radius:12px;object-fit:cover}
+.pinlock{position:fixed;inset:0;background:#0a2e18f2;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.pin-card{background:#fff;border-radius:20px;padding:22px 18px;width:min(360px,100%);text-align:center;box-shadow:0 20px 50px #0005}
+.pin-card h2{font-size:18px;margin-bottom:6px}
+.pin-dots{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.pin-dots span{width:12px;height:12px;border-radius:50%;border:2px solid var(--g);display:block}
+.pin-dots span.on{background:var(--g)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.pin-key{min-height:56px;font-size:20px;justify-content:center}
+.pcapp{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pcapp a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid var(--g);border-radius:10px}
+
+@media (max-width:860px){
+  .gcard form .btn{width:100%;justify-content:center;margin-top:8px}
+  .tbar{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .tbar h1{font-size:16px}
+  .tright{width:100%;display:flex;gap:8px}
+  #gsearch{flex:1;width:auto!important;min-width:0;min-height:44px;font-size:16px}
+  #menuBtn{min-width:44px;min-height:44px;font-size:18px;justify-content:center}
+  aside{width:min(280px,86vw);left:calc(-1 * min(280px,86vw))}
+  aside.open{left:0}
+  nav#nav a{min-height:44px;padding:11px 12px;font-size:15px}
+  .sbrand b{font-size:13px;line-height:1.25}
+  .sfoot .btn,.sfoot button{min-height:44px}
+  main#view{padding:12px}
+  .btn,.btn.sm{min-height:44px;padding:10px 14px;font-size:15px}
+  .btn.sm{font-size:14px}
+  .tools .inp,.tools select,.tools .btn,.inp.sm{min-height:44px;font-size:16px}
+  .cards{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:12px}
+  .kpi b{font-size:18px}
+  .grid2,.grid3,.pos{grid-template-columns:1fr}
+  .pays{grid-template-columns:1fr 1fr}
+  .pays button{min-height:48px;font-size:15px}
+  table{font-size:13px}
+  th,td{padding:10px 8px}
+  .bill input.q,.bill input.rt{min-height:40px;width:72px}
+  dialog{width:100vw;max-width:100vw;border-radius:16px 16px 0 0;margin:auto 0 0;padding:16px 14px 20px}
+  .dlgf .btn{flex:1;justify-content:center}
+  .qbtn{min-height:72px}
+  .label-sheet{grid-template-columns:1fr 1fr}
+  .photo-upload .item-photo-preview{width:100%;max-width:240px;height:auto;aspect-ratio:1}
+  .chart-bars{height:140px}
+  .seg .btn{flex:1;justify-content:center}
+}
+
+@media print{
+  .pinlock,.pcapp,#gate,aside,.tbar,.tools,.noprint,.seg{display:none!important}
+  .label-sheet{grid-template-columns:repeat(3,1fr);gap:4mm}
+  .plabel{break-inside:avoid;box-shadow:none}
+  main#view{padding:0;max-width:none}
+}

@@ -75,17 +75,20 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
   const sound = () => localStorage.getItem('gb_ord_sound') === '1';
   const riders = await GB.riders();
   const draw = async () => {
-    const orders = await get('orders', { order: 'created_at', desc: true, limit: 500 });
+    let orders, fromCache = false;
+    try { orders = await get('orders', { order: 'created_at', desc: true, limit: 500 }); if (GB.cacheTodayOrders) GB.cacheTodayOrders(orders); }
+    catch (err) { const c = GB.readCachedOrders && GB.readCachedOrders(); if (c && c.orders) { orders = c.orders; fromCache = true; } else throw err; }
     const placed = orders.filter(o => o.status === 'placed').map(o => o.order_no);
     if (seen && placed.some(n => !seen.has(n))) { if (sound()) beep(); toast('🔔 New online order!'); document.title = '🔔 New order · Ganesh Bhandar'; }
     seen = new Set(placed);
     v.textContent = '';
+    if (fromCache) v.append(h('div', { class: 'banner warn' }, 'You appear to be offline. Showing the last saved orders from this device. New orders will appear when the connection is back.'));
     if (S.db.mode === 'local') v.append(h('div', { class: 'banner info' }, 'Online orders from customer accounts arrive here once the cloud backend is connected. Until then, guest orders come to the shop WhatsApp.'));
     const td = today(), todayDone = o => GBDB.istDate(new Date(o.updated_at || o.created_at)) === td;
     v.append(h('div', { class: 'tools' },
       h('div', { class: 'seg', role: 'group' }, [['board', 'Board'], ['riders', 'Riders'], ['table', 'Table']].map(([k, l]) => h('button', { type: 'button', class: 'btn sm ' + (mode === k ? '' : 'ghost'), 'aria-pressed': mode === k, onclick: () => { mode = k; localStorage.setItem('gb_ord_view', k); draw(); } }, l))),
       h('label', { class: 'sm' }, h('input', { type: 'checkbox', checked: sound(), onchange: e => { localStorage.setItem('gb_ord_sound', e.target.checked ? '1' : '0'); if (e.target.checked) { beep(); toast('Sound alerts on (keep this tab open)'); } } }), ' 🔔 Sound for new orders'),
-      h('span', { class: 'sm mut' }, 'Refreshes every 15 seconds')));
+      h('span', { class: 'sm mut' }, 'Live updates on, with a 15-second backup refresh')));
     const act = o => h('div', { class: 'row' },
       NEXT[o.status] ? h('button', { class: 'btn sm', type: 'button', onclick: async e => { e.stopPropagation(); try { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: NEXT[o.status] }); toast('Status updated'); } catch (x) { toast(x.message); } draw(); } }, '→ ' + OST[NEXT[o.status]][0]) : null,
       ['packed', 'out_for_delivery', 'placed'].includes(o.status) ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); assign(o); } }, o.rider ? '🛵 ' + o.rider : 'Assign rider') : null,
@@ -147,7 +150,9 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
     toast('Bill ' + inv.inv_no + ' created'); pdf(inv);
   }
   await draw();
-  const timer = setInterval(() => { if (location.hash.startsWith('#/orders')) draw().catch(() => {}); else { clearInterval(timer); document.title = 'Ganesh Bhandar · Back office'; } }, 15000);
+  const onLive = () => { if (location.hash.startsWith('#/orders')) draw().catch(() => {}); };
+  addEventListener('gb-orders-live', onLive);
+  const timer = setInterval(() => { if (location.hash.startsWith('#/orders')) draw().catch(() => {}); else { clearInterval(timer); removeEventListener('gb-orders-live', onLive); document.title = 'Ganesh Bhandar · Back office'; } }, 15000);
 } });
 
 // ---------------- Monthly ration subscriptions ----------------

@@ -90,7 +90,12 @@ window.GBDB = (() => {
       async update(t, id, patch) {
         const a = rd(t), k = keyOf(t), i = a.findIndex(r => r[k] === id); if (i < 0) throw new Error('Not found');
         const before = a[i]; a[i] = Object.assign({}, before, patch, t === 'items' ? { updated_at: now() } : {}); uniq(t, a); wr(t, a);
-        audit('update', t, id, { before, after: a[i] }); return a[i];
+        audit('update', t, id, { before, after: a[i] });
+        if (t === 'items' && (patch.price != null || patch.purchase_price != null || patch.mrp != null)
+            && (before.price !== a[i].price || before.purchase_price !== a[i].purchase_price || before.mrp !== a[i].mrp)) {
+          const ph = rd('price_history'); ph.unshift({ id: uuid(), at: now(), item_id: a[i].id, sku: a[i].sku, name: a[i].name, old_mrp: before.mrp, new_mrp: a[i].mrp, old_price: before.price, new_price: a[i].price, old_cost: before.purchase_price, new_cost: a[i].purchase_price }); wr('price_history', ph.slice(0, 5000));
+        }
+        return a[i];
       },
       async upsert(t, rows, key) {
         key = key || keyOf(t); const a = rd(t), out = [];
