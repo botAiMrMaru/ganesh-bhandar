@@ -96,3 +96,7 @@ a.plain{color:inherit;text-decoration:none}a.plain .kpi{cursor:pointer}
 .pcapp{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
 .pcapp a{color:var(--g);font-weight:700;text-decoration:none}
 .pcapp a:hover{text-decoration:underline}
+
+.photo-upload{margin:12px 0;padding:12px;border:1px solid var(--line,#e5e0d8);border-radius:12px;background:#fafafa}
+.photo-upload .item-photo-preview{width:160px;height:160px;object-fit:cover;border-radius:12px;background:#fff;display:block;margin:8px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}

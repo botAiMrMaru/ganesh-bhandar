@@ -278,12 +278,14 @@ function renderProduct(parts) {
   const p = S.P.get(parts[0]); if (!p) return view(h('div', { class: 'empty' }, h('b', null, tr('Product not found', 'चीज़ नहीं मिली')), h('a', { href: '#/' }, tr('Go to home', 'होम पर जाएँ'))));
   const subs = p.stock ? [] : substitutes(p, 6);
   view(h('p', { class: 'small' }, h('a', { href: '#/c/' + p.cat }, '‹ ' + tr('Back to shop', 'दुकान पर वापस'))),
-    h('div', { class: 'grid one' }, card(p)),
-    h('div', { class: 'panel' }, h('h1', null, S.pn(p)), h('p', { class: 'muted' }, p.size || ''), h('p', null, h('b', null, rs(p.price)), p.mrp > p.price ? h('s', { class: 'muted small' }, ' ' + rs(p.mrp)) : null),
-      Array.isArray(p.slabs) && p.slabs.length ? h('div', { class: 'note' }, h('b', null, tr('Bulk prices', 'थोक दाम')), h('ul', null, p.slabs.map(s => h('li', null, tr(`Buy ${s.min} or more: ${rs(Number(s.price))} each`, `${s.min} या ज़्यादा लें: ${rs(Number(s.price))} प्रति`))))) : null,
-      !p.stock ? h('div', { class: 'note' }, tr('Out of stock right now. Call us and we will tell you when it is back, or choose a similar item below.', 'अभी स्टॉक में नहीं। हमें कॉल करें, या नीचे कोई मिलती-जुलती चीज़ चुनें।')) : null,
-      h('div', { class: 'row' }, h('button', { class: 'btn o', type: 'button', onclick: () => shareLink(p.name, `${p.name} ${rs(p.price)} · ${S.SHOP.name}`, pUrl(p.id)) }, '↗ ' + tr('Share this item', 'शेयर करें')),
-        h('a', { class: 'btn wa', href: 'https://wa.me/' + S.SHOP.whatsapp + '?text=' + encodeURIComponent(`Hi, I want ${p.name} ${p.size || ''}`.trim()), target: '_blank', rel: 'noopener noreferrer' }, tr('Ask on WhatsApp', 'व्हाट्सऐप पर पूछें')))),
+    h('div', { class: 'pdp' },
+      h('div', { class: 'pdp-photo' }, S.pimg ? S.pimg(p, 'pdp-img') : h('img', { src: p.img, alt: p.name, loading: 'lazy' })),
+      h('div', { class: 'panel' }, h('h1', null, S.pn(p)), h('p', { class: 'muted' }, p.size || ''), h('p', null, h('b', null, rs(p.price)), p.mrp > p.price ? h('s', { class: 'muted small' }, ' ' + rs(p.mrp)) : null),
+        Array.isArray(p.slabs) && p.slabs.length ? h('div', { class: 'note' }, h('b', null, tr('Bulk prices', 'थोक दाम')), h('ul', null, p.slabs.map(s => h('li', null, tr(`Buy ${s.min} or more: ${rs(Number(s.price))} each`, `${s.min} या ज़्यादा लें: ${rs(Number(s.price))} प्रति`))))) : null,
+        !p.stock ? h('div', { class: 'note' }, tr('Out of stock right now. Call us and we will tell you when it is back, or choose a similar item below.', 'अभी स्टॉक में नहीं। हमें कॉल करें, या नीचे कोई मिलती-जुलती चीज़ चुनें।')) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn o', type: 'button', onclick: () => shareLink(p.name, `${p.name} ${rs(p.price)} · ${S.SHOP.name}`, pUrl(p.id)) }, '↗ ' + tr('Share this item', 'शेयर करें')),
+          h('a', { class: 'btn wa', href: 'https://wa.me/' + S.SHOP.whatsapp + '?text=' + encodeURIComponent(`Hi, I want ${p.name} ${p.size || ''}`.trim()), target: '_blank', rel: 'noopener noreferrer' }, tr('Ask on WhatsApp', 'व्हाट्सऐप पर पूछें'))),
+        h('p', { class: 'small muted' }, tr('Item photos are credited on our ', 'चीज़ों की फ़ोटो का श्रेय '), h('a', { href: 'credits.html' }, tr('photo credits', 'फ़ोटो क्रेडिट')), tr(' page.', ' पृष्ठ पर है।')))),
     subs.length ? sec(tr('Similar items in stock', 'मिलती-जुलती चीज़ें, स्टॉक में'), null, h('div', { class: 'strip' }, subs.map(card))) : null);
 }
 const origCartTools = X.cartTools;

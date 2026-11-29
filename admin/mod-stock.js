@@ -14,7 +14,7 @@ const ITEM_FIELDS = [
   { k: 'mrp', label: 'MRP ₹', type: 'number', min: 0 }, { k: 'gst_rate', label: 'GST %', type: 'select', opts: [0, 0.25, 3, 5, 12, 18, 28] },
   { k: 'stock_qty', label: 'Stock in hand', type: 'number' }, { k: 'reorder_level', label: 'Reorder level', type: 'number', min: 0 },
   { k: 'track_stock', label: 'Track stock (block online sale at 0)', type: 'check' }, { k: 'online', label: 'Show on website', type: 'check', val: true },
-  { k: 'tag', label: 'Tag (e.g. bestseller)', max: 24 }, { k: 'img', label: 'Image path (img/p/…)', max: 200 },
+  { k: 'tag', label: 'Tag (e.g. bestseller)', max: 24 }, { k: 'img', label: 'Photo path or link', max: 200 },
   { k: 'moq', label: 'Wholesale MOQ note', max: 40 }, { k: 'note', label: 'Pack note', max: 120 },
   { k: 'slabs_txt', label: 'Bulk prices: “pieces:price” pairs, e.g. 5:90, 10:80 (leave empty for none)', max: 80, wide: true, ph: '5:90, 10:80' }];
 const slabsText = s => (Array.isArray(s) ? s : []).map(x => x.min + ':' + x.price).join(', ');
@@ -25,9 +25,47 @@ function parseSlabs(txt, price) {
   return out;
 }
 
+function shopImgSrc(src) {
+  src = String(src || '');
+  if (!src) return '../img/p/cat-other.svg';
+  if (/^https?:\/\//i.test(src) || src.startsWith('data:')) return src;
+  return src.startsWith('../') ? src : '../' + src.replace(/^\//, '');
+}
 async function itemForm(it) {
   const f = form(ITEM_FIELDS, it ? Object.assign({}, it, { slabs_txt: slabsText(it.slabs) }) : { unit: 'pcs', cat: 'other', online: true, gst_rate: 0 });
-  return dialog(it ? 'Edit item' : 'New item', [f, h('p', { class: 'mut sm' }, 'Margin = (selling − purchase) ÷ selling. Selling price may not be above MRP on the website. A selling price of 0 is flagged “Needs price” and stays off the website until you set a price (if “Show on website” is on, it then appears automatically).')], [['Cancel', 'ghost', null], ['Save', '', async () => {
+  const preview = h('img', { class: 'item-photo-preview', alt: 'Product photo', width: 160, height: 160, src: shopImgSrc(it && it.img) });
+  const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', id: 'itemPhoto', class: 'sr' });
+  const status = h('p', { class: 'mut sm' }, S.db && S.db.mode === 'cloud'
+    ? 'Upload a photo you took in the shop (JPG, PNG or WebP, under 5 MB). It replaces the picture on the website after you press Save. Only shop staff with inventory access can upload.'
+    : 'Photo upload is available when the back office is connected to the cloud. You can still paste a photo path in the field above.');
+  file.addEventListener('change', async () => {
+    const fl = file.files && file.files[0];
+    if (!fl) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(fl.type)) return toast('Please choose a JPG, PNG or WebP photo');
+    if (fl.size > 5 * 1024 * 1024) return toast('Please choose a photo under 5 MB');
+    if (!S.db || S.db.mode !== 'cloud' || !S.db.sb) return toast('Photo upload needs the cloud back office');
+    const sku = (document.getElementById('f_sku') && document.getElementById('f_sku').value) || (it && it.sku) || '';
+    if (!sku) return toast('Fill in the SKU first, then add a photo');
+    const ext = fl.type === 'image/png' ? 'png' : (fl.type === 'image/webp' ? 'webp' : 'jpg');
+    const safe = String(sku).replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 60);
+    const path = safe + '-' + Date.now() + '.' + ext;
+    toast('Uploading photo…');
+    const { error } = await S.db.sb.storage.from('product-photos').upload(path, fl, { upsert: true, contentType: fl.type, cacheControl: '3600' });
+    if (error) return toast(error.message || 'Upload failed');
+    const { data } = S.db.sb.storage.from('product-photos').getPublicUrl(path);
+    const url = data && data.publicUrl;
+    if (!url) return toast('Upload finished but no photo link was returned');
+    if (url.length > 200) return toast('The photo link is too long. Try a shorter SKU.');
+    const inp = document.getElementById('f_img'); if (inp) inp.value = url;
+    preview.src = url;
+    toast('Photo ready. Press Save to keep it on the website.');
+  });
+  const photoBox = h('div', { class: 'photo-upload' },
+    h('h3', { class: 'sm' }, 'Product photo'),
+    preview,
+    h('div', { class: 'row' }, h('label', { class: 'btn sm o', for: 'itemPhoto' }, 'Upload or replace photo'), file),
+    status);
+  return dialog(it ? 'Edit item' : 'New item', [f, photoBox, h('p', { class: 'mut sm' }, 'Margin = (selling − purchase) ÷ selling. Selling price may not be above MRP on the website. A selling price of 0 is flagged “Needs price” and stays off the website until you set a price (if “Show on website” is on, it then appears automatically).')], [['Cancel', 'ghost', null], ['Save', '', async () => {
     const o = f.read(); if (o.mrp && o.price > o.mrp) throw new Error('Selling price is above MRP'); if (!o.mrp) o.mrp = o.price; if (!o.barcode) o.barcode = null; if (!o.price) { o.price = 0; o.note = 'needs price'; } else if (o.note === 'needs price') o.note = '';
     o.slabs = parseSlabs(o.slabs_txt, o.price || 0); delete o.slabs_txt;
     o.gst_rate = Number(o.gst_rate); ['purchase_price', 'stock_qty', 'reorder_level'].forEach(k => o[k] = o[k] || 0);

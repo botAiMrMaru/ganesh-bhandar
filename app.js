@@ -58,7 +58,7 @@ const T = {
     org: 'Business / organisation name', buyer: 'Buyer category', req: 'Requirement summary', sendB2b: 'Send B2B inquiry on WhatsApp', copy: 'Copy text', close: 'Close',
     waTitle: 'Send your order on WhatsApp', sortF: 'Featured', sortLH: 'Price: low to high', sortHL: 'Price: high to low', sortD: 'Biggest discount', results: 'results for', noResults: 'No items match. Add it as a note at checkout or WhatsApp us.',
     installT: 'Install the Ganesh Bhandar app', installD: 'Faster ordering, works offline.', install: 'Install', festive: 'Festive offer', policies: 'Policies',
-    privacy: 'Privacy', terms: 'Terms', refund: 'Refunds & returns', cancel: 'Cancel order', retail: 'Home / Retail', wholesale: 'Wholesale', items: 'items', item: 'item'
+    privacy: 'Privacy', terms: 'Terms', refund: 'Refunds & returns', credits: 'Photo credits', cancel: 'Cancel order', retail: 'Home / Retail', wholesale: 'Wholesale', items: 'items', item: 'item'
   },
   hi: { home: 'होम', categories: 'श्रेणियाँ', orders: 'ऑर्डर', account: 'खाता', cart: 'कार्ट', offers: 'ऑफ़र', search: '“आटा”, “दाल”, “घी” खोजें…',
     add: 'जोड़ें', seeAll: 'सभी देखें', shopByCat: 'श्रेणी से खरीदें', bestsellers: 'सबसे ज़्यादा बिकने वाले', buyAgain: 'फिर से खरीदें', combos: 'वन-टैप कॉम्बो', combosSub: 'मासिक राशन, मसाला तिकड़ी और कैटरिंग किट एक टैप में',
@@ -85,7 +85,7 @@ const T = {
     org: 'व्यवसाय / संस्था का नाम', buyer: 'खरीदार श्रेणी', req: 'ज़रूरत का विवरण', sendB2b: 'व्हाट्सऐप पर B2B पूछताछ भेजें', copy: 'टेक्स्ट कॉपी करें', close: 'बंद करें',
     waTitle: 'व्हाट्सऐप पर ऑर्डर भेजें', sortF: 'खास', sortLH: 'दाम: कम से ज़्यादा', sortHL: 'दाम: ज़्यादा से कम', sortD: 'सबसे ज़्यादा छूट', results: 'नतीजे', noResults: 'कुछ नहीं मिला। चेकआउट पर नोट लिखें या व्हाट्सऐप करें।',
     installT: 'गणेश भंडार ऐप इंस्टॉल करें', installD: 'तेज़ ऑर्डर, बिना इंटरनेट भी खुलता है।', install: 'इंस्टॉल', festive: 'त्योहार ऑफ़र', policies: 'नीतियाँ',
-    privacy: 'गोपनीयता', terms: 'शर्तें', refund: 'रिफ़ंड और वापसी', cancel: 'ऑर्डर रद्द करें', retail: 'घर / खुदरा', wholesale: 'थोक', items: 'सामान', item: 'सामान'
+    privacy: 'गोपनीयता', terms: 'शर्तें', refund: 'रिफ़ंड और वापसी', credits: 'फ़ोटो क्रेडिट', cancel: 'ऑर्डर रद्द करें', retail: 'घर / खुदरा', wholesale: 'थोक', items: 'सामान', item: 'सामान'
   }
 };
 let lang = store.get('lang', 'en');
@@ -239,14 +239,30 @@ function stepper(p) {
     h('span', { 'aria-live': 'polite' }, q),
     h('button', { type: 'button', 'aria-label': 'Add one', onclick: e => setQty(p.id, q + 1, e.currentTarget) }, '+'));
 }
+function isPhoto(src) {
+  src = String(src || '');
+  return /^https?:\/\//i.test(src) || /\.(webp|jpe?g|png)(\?|$)/i.test(src);
+}
+function catPlaceholder(cat) { return 'img/p/cat-' + (cat && /^(staples|dals|oil|spices|dryfruits|snacks|beverages|grocery|household|personal|pooja|dairy|daily|other)$/.test(cat) ? cat : 'other') + '.svg'; }
 function pimg(p, cls) {
-  const photo = /\.webp$/.test(p.img);
-  return h('img', { src: p.img, alt: p.name, loading: 'lazy', decoding: 'async', width: 200, height: 200, class: (photo ? 'photo ' : '') + (cls || '') });
+  const src = (p && p.img) ? p.img : catPlaceholder(p && p.cat);
+  const photo = isPhoto(src);
+  return h('img', {
+    src, alt: (p && p.name) || '', loading: 'lazy', decoding: 'async', width: 200, height: 200,
+    class: (photo ? 'photo ' : '') + (cls || ''),
+    onerror: ev => {
+      const img = ev.currentTarget;
+      if (img.dataset.fb) return;
+      img.dataset.fb = '1';
+      img.classList.remove('photo');
+      img.src = catPlaceholder(p && p.cat);
+    }
+  });
 }
 function card(p) {
   const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0, r = RATINGS.get(p.id);
   return h('article', { class: 'card fade-in' },
-    h('div', { class: 'im' }, pimg(p)),
+    h('div', { class: 'im' }, h('a', { href: '#/p/' + encodeURIComponent(p.id), 'aria-label': p.name }, pimg(p))),
     off ? h('span', { class: 'badge' }, off + '% OFF') : null,
     p.tag ? h('span', { class: 'tag' }, p.tag === 'bestseller' ? '★ Bestseller' : p.tag === 'shop' ? 'Loose' : p.tag) : null,
     h('div', { class: 'eta2' }, '⚡ ' + (p.ref ? 'Same-day' : `${SHOP.delivery.express_minutes} min*`)),
@@ -323,7 +339,7 @@ $('#searchForm').addEventListener('submit', e => { e.preventDefault(); submitSea
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 window.addEventListener('hashchange', route);
 function setNav(k) { $$('nav.dock a').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === k) || (a.dataset.nav === k && a.setAttribute('aria-current', 'page'))); $$('nav.dock a').forEach(a => { if (a.dataset.nav === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
-function view(...kids) { const v = $('#view'); v.textContent = ''; v.append(...kids.flat()); window.scrollTo(0, 0); renderCartBar(); }
+function view(...kids) { const v = $('#view'); v.textContent = ''; v.append(...kids.flat(9).filter(x => x != null && x !== false)); window.scrollTo(0, 0); renderCartBar(); }
 function route() {
   if (!SHOP) return;
   const hsh = location.hash || '#/', parts = hsh.slice(2).split('/');
@@ -468,7 +484,7 @@ function hoursSec() {
 }
 function footerEl() {
   return h('footer', null, h('div', { class: 'wrap' },
-    h('div', null, h('a', { href: 'privacy.html' }, t('privacy')), h('a', { href: 'terms.html' }, t('terms')), h('a', { href: 'refund.html' }, t('refund')), h('a', { href: '#/help' }, 'FAQ'), h('a', { href: '#/b2b' }, 'B2B')),
+    h('div', null, h('a', { href: 'privacy.html' }, t('privacy')), h('a', { href: 'terms.html' }, t('terms')), h('a', { href: 'refund.html' }, t('refund')), h('a', { href: 'credits.html' }, t('credits')), h('a', { href: '#/help' }, 'FAQ'), h('a', { href: '#/b2b' }, 'B2B')),
     h('p', null, `© ${ist().getFullYear()} ${SHOP.name}, Siliguri. Since ${SHOP.established}.`),
     SHOP.gstin ? h('p', null, `GSTIN: ${SHOP.gstin}${SHOP.gst_note ? ' (' + SHOP.gst_note + ')' : ''}`) : null,
     h('p', null, '📞 ', h('a', { href: 'tel:+' + SHOP.phone }, SHOP.phone_display), ' · ', h('a', { href: 'https://wa.me/' + SHOP.whatsapp, target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'), ' · ', h('a', { href: '#/contact' }, lang === 'hi' ? 'संपर्क और नक्शा' : 'Contact & map')),
@@ -846,7 +862,7 @@ function installCard() { return h('div', { class: 'install fade-in' }, h('img', 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // shared helpers for features.js (same page, same origin; no secrets here)
-window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, shareShop, field, err, reorder, route, placeholder, submitSearch, refreshBill, hoursState, openDays, clock, unitFor, closedNote, applyLang, upiLink, setCart: v => { cart = v; },
+window.GBS = { h, $, $$, rs, clean, store, toast, t, pn, ist, go, view, sec, card, pimg, isPhoto, catPlaceholder, comboCard, comboTotal, searchP, setQty, saveCart, openWA, copy, shareShop, field, err, reorder, route, placeholder, submitSearch, refreshBill, hoursState, openDays, clock, unitFor, closedNote, applyLang, upiLink, setCart: v => { cart = v; },
   get SHOP() { return SHOP; }, get CAT() { return CAT; }, get P() { return P; }, get cart() { return cart; }, set cart(v) { cart = v; }, get sb() { return sb; }, get user() { return user; },
   get profile() { return profile; }, get lang() { return lang; }, MAXQ, PHONE, PIN };
 init().catch(e => { console.error(e); $('#view').textContent = 'Could not load the shop. Please check your internet and refresh.'; });
