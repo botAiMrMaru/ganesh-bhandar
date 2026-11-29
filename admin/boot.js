@@ -82,7 +82,7 @@ function start() {
 let busy = 0;
 async function route() {
   const vis = GB.visibleMods(), [p, qs] = (location.hash.slice(2) || vis[0].id).split('?'); const m = vis.find(x => x.id === p) || vis[0];
-  $('#title').textContent = m.title; document.title = m.title + ' · GB Back Office';
+  $('#title').textContent = m.title; document.title = m.title + ' · Ganesh Bhandar Back Office';
   GB.$$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === m.id)); GB.$$('#nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   $('#side').classList.remove('open');
   const v = $('#view'), my = ++busy; v.replaceChildren(h('div', { class: 'skel' }, 'Loading…'));

@@ -87,7 +87,7 @@ async function batchForm(items) {
 function exportSite(items) {
   const cats = CATS.filter(c => c[0] !== 'other').map(([id, name]) => ({ id, name }));
   const products = items.filter(i => i.online && i.active !== false && Number(i.price) > 0).map(i => ({ id: i.sku, cat: i.cat, name: i.name, name_hi: i.name_hi, size: i.size, mrp: Number(i.mrp) || Number(i.price), price: Number(i.price), stock: !i.track_stock || Number(i.stock_qty) > 0, tag: i.tag, img: i.img || 'img/p/placeholder.svg', moq: i.moq, note: i.note }));
-  download(new Blob([JSON.stringify({ _readme: 'Exported from GB Back Office. Merge the products array into site/products.json (keep categories, combos, pairs).', products }, null, 1)], { type: 'application/json' }), 'products-export.json');
+  download(new Blob([JSON.stringify({ _readme: 'Exported from Ganesh Bhandar Back Office. Merge the products array into site/products.json (keep categories, combos, pairs).', products }, null, 1)], { type: 'application/json' }), 'products-export.json');
   toast('Downloaded products-export.json (no purchase prices included)');
 }
 

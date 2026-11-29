@@ -136,7 +136,7 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
     await dialog('Order ' + o.order_no, [h('p', null, `${o.name} · `, h('a', { href: 'tel:+91' + o.phone }, o.phone)), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
       o.rider ? h('p', null, '🛵 ' + o.rider) : null, o.kit_discount > 0 ? h('p', { class: 'green' }, 'Kit discount ' + rs(o.kit_discount)) : null, o.rating ? h('p', null, h('b', null, 'Customer rating: ' + '★'.repeat(o.rating) + '☆'.repeat(5 - o.rating)), o.feedback ? ' “' + o.feedback + '”' : '') : null, payMark(o), o.payment_ref ? h('p', null, 'UTR / UPI ref: ', h('b', null, o.payment_ref)) : (o.payment !== 'cod' ? h('p', { class: 'mut' }, 'No UTR entered yet.') : null),
       table([{ k: 'name', label: 'Item' }, { k: 'size', label: 'Size' }, { k: 'qty', label: 'Qty', num: true }, { k: 'price', label: 'Rate', num: true, money: true }], o.items || [], { name: 'order-' + o.order_no }),
-      h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)}${o.points_used ? ` (incl. ${o.points_used} GB Points)` : ''} = ${rs(o.total)}`),
+      h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)}${o.points_used ? ` (incl. ${o.points_used} Ganesh Bhandar Points)` : ''} = ${rs(o.total)}`),
       h('p', { class: 'sm mut' }, o.stock_deducted ? 'Stock was reduced when this order was placed (returns to stock if cancelled).' : '')],
       [['Close', 'ghost', null], ...Object.keys(OST).filter(s => s !== o.status && o.status !== 'cancelled').map(s => [s === 'cancelled' ? 'Cancel order (stock + points return)' : OST[s][0], s === 'cancelled' ? 'red' : 'o', async () => { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: s }); toast('Updated'); draw(); }])]);
   }
@@ -273,7 +273,7 @@ async function pdf(inv) {
   tl('TOTAL', R(inv.total), true); tl('Paid', R(inv.paid)); if (Number(inv.total) - Number(inv.paid) > 0.009) tl('Balance (udhaar)', R(Number(inv.total) - Number(inv.paid)), true);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(inWords(Number(inv.total)), 14, y); y += 6;
   if (comp) { doc.text('Composition taxable person, not eligible to collect tax on supplies.', 14, y); y += 4; }
-  doc.text('Goods once sold will be exchanged only as per our return policy. Thank you for shopping at GB Ganesh Bhandar, Siliguri. Since 1988.', 14, y, { maxWidth: 180 });
+  doc.text('Goods once sold will be exchanged only as per our return policy. Thank you for shopping at Ganesh Bhandar, Siliguri. Since 1988.', 14, y, { maxWidth: 180 });
   doc.text('For ' + s.name, 196, 285, { align: 'right' }); doc.text('Computer-generated bill.', 14, 285);
   doc.save(`${inv.inv_no.replace(/\//g, '-')}.pdf`); S.db.log('pdf', 'invoices', inv.inv_no, {});
 }

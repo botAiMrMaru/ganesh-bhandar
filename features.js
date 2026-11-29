@@ -1,4 +1,4 @@
-/* GB Ganesh Bhandar: extra customer features (monthly list, monthly ration, GB Points, referrals, voice search,
+/* Ganesh Bhandar: extra customer features (monthly list, monthly ration, Ganesh Bhandar Points, referrals, voice search,
    list-to-cart, family cart share, festival kits, recipes, price alerts, khata view, heritage page, onboarding).
    Uses window.GBS from app.js. No third-party code, no trackers. */
 (() => {
@@ -55,7 +55,7 @@ const TILES = () => [
   ['📝', tr('Paste a list', 'लिस्ट डालें'), '#/list'],
   ['🔁', tr('Monthly list', 'मासिक लिस्ट'), '#/monthly'],
   ['🗓️', tr('Monthly ration', 'मासिक राशन'), '#/subs'],
-  ['🎁', tr('GB Points', 'GB पॉइंट्स'), '#/rewards'],
+  ['🎁', tr('Ganesh Bhandar Points', 'गणेश भंडार पॉइंट्स'), '#/rewards'],
   ['🪔', tr('Festival kits', 'त्योहार किट'), '#/kits'],
   ['🍲', tr('Recipes', 'रेसिपी'), '#/recipes'],
   ['🏪', tr('Since 1988', '1988 से'), '#/about']];
@@ -81,7 +81,7 @@ function homeTop() {
         h('div', { class: 'imgs' }, items.slice(0, 6).map(([id]) => h('img', { src: S.P.get(id).img, alt: '' }))),
         h('p', { class: 'small' }, `${items.length} ${tr('items', 'आइटम')} · ${rs(total(items))} · ${saved ? tr('your saved list', 'आपकी सेव लिस्ट') : tr('from your past orders', 'पिछले ऑर्डर से')}`),
         h('button', { class: 'btn g', type: 'button', onclick: e => { const n = addItems(items); toast(tr(`${n} items added`, `${n} आइटम जोड़े`)); S.route(); } }, '⚡ ' + tr('One-tap reorder', 'एक टैप में ऑर्डर'))) : null,
-      savedTotal > 0 ? h('div', { class: 'meter' }, h('b', null, '💰 ' + rs(savedTotal)), ' ' + tr('saved with GB so far (offers, points and free delivery)', 'अब तक GB के साथ बचत')) : null));
+      savedTotal > 0 ? h('div', { class: 'meter' }, h('b', null, '💰 ' + rs(savedTotal)), ' ' + tr('saved with Ganesh Bhandar so far (offers, points and free delivery)', 'अब तक गणेश भंडार के साथ बचत')) : null));
   })();
   return wrap;
 }
@@ -327,7 +327,7 @@ async function renderSubNew() {
   view(h('h1', { class: 'sec' }, '🗓️ ' + tr('Monthly ration subscription', 'मासिक राशन सब्सक्रिप्शन')), f);
 }
 
-// ---------- GB Points (loyalty) + refer a neighbour ----------
+// ---------- Ganesh Bhandar Points (loyalty) + refer a neighbour ----------
 let LOY = null, ptsChoice = 0;
 async function loyalty() {
   if (LOY) return LOY;
@@ -338,23 +338,23 @@ async function loyalty() {
 const TIER_ICON = { Silver: '🥈', Gold: '🥇', Platinum: '💎' };
 async function renderRewards() {
   const lo = await loyalty();
-  const how = h('div', { class: 'panel' }, h('h2', null, tr('How GB Points work', 'GB पॉइंट्स कैसे काम करते हैं')),
+  const how = h('div', { class: 'panel' }, h('h2', null, tr('How Ganesh Bhandar Points work', 'गणेश भंडार पॉइंट्स कैसे काम करते हैं')),
     h('ul', { class: 'small' }, h('li', null, tr(`Earn ${lo.points_per_100} point for every ₹100 on delivered orders (more in higher tiers).`, `डिलीवर हुए ऑर्डर पर हर ₹100 पर ${lo.points_per_100} पॉइंट।`)),
       h('li', null, tr(`1 point = ₹${lo.rupee_per_point}. Use from ${lo.min_redeem} points, up to ${lo.max_redeem_pct}% of an order.`, `1 पॉइंट = ₹${lo.rupee_per_point}। ${lo.min_redeem} पॉइंट से, ऑर्डर का ${lo.max_redeem_pct}% तक।`)),
       h('li', null, tr(`Refer a neighbour: you get ${lo.referral_bonus} points when their first order is delivered.`, `पड़ोसी को जोड़ें: उनका पहला ऑर्डर डिलीवर होने पर ${lo.referral_bonus} पॉइंट।`))),
     h('div', { class: 'tiers' }, lo.tiers.map(t => h('div', null, h('b', null, (TIER_ICON[t.name] || '⭐') + ' ' + t.name), h('small', null, `${t.min}+ ${tr('points', 'पॉइंट')} · ${t.mult}× ${tr('earn', 'कमाई')}`)))));
-  if (!S.sb || !S.user) return view(h('h1', { class: 'sec' }, '🎁 GB Points'), how, h('div', { class: 'panel' }, h('p', null, tr('Sign in to start earning.', 'कमाना शुरू करने के लिए साइन इन करें।')), S.sb ? h('a', { class: 'btn g', href: '#/account' }, tr('Sign in / Register', 'साइन इन / रजिस्टर')) : null));
+  if (!S.sb || !S.user) return view(h('h1', { class: 'sec' }, '🎁 Ganesh Bhandar Points'), how, h('div', { class: 'panel' }, h('p', null, tr('Sign in to start earning.', 'कमाना शुरू करने के लिए साइन इन करें।')), S.sb ? h('a', { class: 'btn g', href: '#/account' }, tr('Sign in / Register', 'साइन इन / रजिस्टर')) : null));
   const { data: r, error } = await S.sb.rpc('my_rewards');
-  if (error || !r) return view(h('h1', { class: 'sec' }, '🎁 GB Points'), h('p', { class: 'err' }, (error && error.message) || 'Error'), how);
+  if (error || !r) return view(h('h1', { class: 'sec' }, '🎁 Ganesh Bhandar Points'), h('p', { class: 'err' }, (error && error.message) || 'Error'), how);
   const nx = r.next, pct = nx ? Math.min(100, Math.round((r.lifetime - r.tier.min) / (nx.min - r.tier.min) * 100)) : 100;
   const link = location.origin + location.pathname + '?ref=' + encodeURIComponent(r.ref_code) + '#/account';
   const bar = h('div', { class: 'prog' }, h('i', { 'data-w': pct }));
-  view(h('h1', { class: 'sec' }, '🎁 GB Points'),
+  view(h('h1', { class: 'sec' }, '🎁 Ganesh Bhandar Points'),
     h('div', { class: 'panel ptscard fade-in' }, h('small', null, tr('Your balance', 'आपके पॉइंट')), h('b', { class: 'big' }, String(r.balance)), h('span', null, `= ${rs(r.balance * lo.rupee_per_point)}`),
       h('p', null, (TIER_ICON[r.tier.name] || '⭐') + ' ' + r.tier.name + (nx ? ` · ${nx.min - r.lifetime} ${tr('points to', 'पॉइंट और')} ${nx.name}` : ' · ' + tr('top tier!', 'सबसे ऊँचा टियर!'))), bar),
     h('div', { class: 'panel' }, h('h2', null, '🏘️ ' + tr('Refer a neighbour', 'पड़ोसी को जोड़ें')),
       h('p', { class: 'small' }, tr(`Your code: `, `आपका कोड: `), h('code', null, r.ref_code), ` · ${r.referrals} ${tr('joined', 'जुड़े')}`),
-      h('div', { class: 'row' }, h('button', { class: 'btn g', type: 'button', onclick: () => shareText('Ganesh Bhandar', tr(`I order groceries from GB Ganesh Bhandar, Siliguri (since 1988). Join with my link:`, `मैं जीबी गणेश भंडार, सिलीगुड़ी से किराना मँगाता/मँगाती हूँ। मेरे लिंक से जुड़ें:`), link) }, '📤 ' + tr('Share invite', 'न्योता भेजें')),
+      h('div', { class: 'row' }, h('button', { class: 'btn g', type: 'button', onclick: () => shareText('Ganesh Bhandar', tr(`I order groceries from Ganesh Bhandar, Siliguri (since 1988). Join with my link:`, `मैं गणेश भंडार, सिलीगुड़ी से किराना मँगाता/मँगाती हूँ। मेरे लिंक से जुड़ें:`), link) }, '📤 ' + tr('Share invite', 'न्योता भेजें')),
         h('button', { class: 'btn o', type: 'button', onclick: () => S.copy(link) }, tr('Copy link', 'लिंक कॉपी')))),
     h('div', { class: 'panel' }, h('h2', null, tr('History', 'इतिहास')), (r.history || []).length ? r.history.map(x => h('div', { class: 'bar small' }, h('span', null, { order: tr('Order ', 'ऑर्डर ') + x.ref, referral: tr('Referral bonus', 'रेफ़रल बोनस'), redeem: tr('Used on ', 'इस्तेमाल ') + x.ref, refund: tr('Returned (cancelled ', 'वापस (रद्द ') + x.ref + ')', adjust: tr('Adjustment', 'समायोजन') }[x.reason] || x.reason),
       h('b', { class: x.delta > 0 ? 'green' : '' }, (x.delta > 0 ? '+' : '') + x.delta))) : h('p', { class: 'small muted' }, tr('No points yet. Your first delivered order earns points.', 'अभी कोई पॉइंट नहीं।'))),
@@ -363,15 +363,15 @@ async function renderRewards() {
 }
 function pointsBox(tt) {
   ptsChoice = 0;
-  const box = h('div', { class: 'panel', 'aria-live': 'polite' }, h('p', { class: 'small muted' }, '🎁 ' + tr('Checking your GB Points…', 'GB पॉइंट्स देख रहे हैं…')));
+  const box = h('div', { class: 'panel', 'aria-live': 'polite' }, h('p', { class: 'small muted' }, '🎁 ' + tr('Checking your Ganesh Bhandar Points…', 'गणेश भंडार पॉइंट्स देख रहे हैं…')));
   (async () => {
     const lo = await loyalty(); if (!lo.on) { box.remove(); return; }
     const { data: r } = await S.sb.rpc('my_rewards'); box.textContent = '';
     if (!r) { box.remove(); return; }
     const max = Math.max(0, Math.min(r.balance, Math.floor((tt.item - tt.disc) * lo.max_redeem_pct / 100 / lo.rupee_per_point)));
-    if (r.balance < lo.min_redeem || max < lo.min_redeem) { box.append(h('p', { class: 'small' }, `🎁 ${r.balance} GB Points · ${tr(`use from ${lo.min_redeem} points`, `${lo.min_redeem} पॉइंट से इस्तेमाल करें`)} · ${tr('this order earns about', 'इस ऑर्डर पर लगभग')} ${Math.floor(tt.item / 100 * lo.points_per_100)}`)); return; }
+    if (r.balance < lo.min_redeem || max < lo.min_redeem) { box.append(h('p', { class: 'small' }, `🎁 ${r.balance} Ganesh Bhandar Points · ${tr(`use from ${lo.min_redeem} points`, `${lo.min_redeem} पॉइंट से इस्तेमाल करें`)} · ${tr('this order earns about', 'इस ऑर्डर पर लगभग')} ${Math.floor(tt.item / 100 * lo.points_per_100)}`)); return; }
     const cb = h('input', { type: 'checkbox', id: 'usePts', onchange: e => { ptsChoice = e.target.checked ? max : 0; } });
-    box.append(h('label', { class: 'pay', for: 'usePts' }, cb, h('span', null, h('b', null, tr(`Use ${max} GB Points`, `${max} GB पॉइंट इस्तेमाल करें`)), h('span', null, `−${rs(max * lo.rupee_per_point)} ${tr('off at the shop’s final bill (you have', 'छूट (आपके पास')} ${r.balance})`))));
+    box.append(h('label', { class: 'pay', for: 'usePts' }, cb, h('span', null, h('b', null, tr(`Use ${max} Ganesh Bhandar Points`, `${max} गणेश भंडार पॉइंट इस्तेमाल करें`)), h('span', null, `−${rs(max * lo.rupee_per_point)} ${tr('off at the shop’s final bill (you have', 'छूट (आपके पास')} ${r.balance})`))));
   })();
   return box;
 }
@@ -440,7 +440,7 @@ function shareStatusBtn(no, cur, labels, STEPS, amount) {
 
 // ---------- account shortcuts ----------
 function accountLinks() {
-  const L2 = [['🎁', 'GB Points', '#/rewards'], ['🔁', tr('Monthly list', 'मासिक लिस्ट'), '#/monthly'], ['🗓️', tr('Monthly ration', 'मासिक राशन'), '#/subs'], ['📒', tr('My khata', 'मेरा खाता'), '#/khata'], ['🔔', tr('Price alerts', 'दाम अलर्ट'), '#/alerts'], ['🏪', tr('Our story', 'हमारी कहानी'), '#/about']];
+  const L2 = [['🎁', 'Ganesh Bhandar Points', '#/rewards'], ['🔁', tr('Monthly list', 'मासिक लिस्ट'), '#/monthly'], ['🗓️', tr('Monthly ration', 'मासिक राशन'), '#/subs'], ['📒', tr('My khata', 'मेरा खाता'), '#/khata'], ['🔔', tr('Price alerts', 'दाम अलर्ट'), '#/alerts'], ['🏪', tr('Our story', 'हमारी कहानी'), '#/about']];
   return h('div', { class: 'panel' }, h('h2', null, tr('My shop', 'मेरी दुकान')), h('div', { class: 'qtiles' }, L2.map(([e, l, a]) => h('a', { class: 'qt', href: a }, h('i', { 'aria-hidden': 'true' }, e), h('span', null, l)))));
 }
 
@@ -451,7 +451,7 @@ function onboarding() {
   const steps = [
     ['🪔', tr('Namaste! Welcome to Ganesh Bhandar', 'नमस्ते! गणेश भंडार में स्वागत है'), tr(`Your family kirana shop in Siliguri since ${S.SHOP.established}. Now on your phone.`, `${S.SHOP.established} से सिलीगुड़ी की आपकी पारिवारिक किराना दुकान, अब आपके फ़ोन पर।`)],
     ['🗣️', tr('Order your way', 'अपने तरीक़े से ऑर्डर'), tr('Search, speak 🎤, or paste your whole list. Reorder your monthly list in one tap.', 'खोजें, बोलें 🎤 या पूरी लिस्ट डालें। मासिक लिस्ट एक टैप में।')],
-    ['💵', tr('Pay on delivery', 'डिलीवरी पर भुगतान'), tr('Cash or UPI when your order arrives. Earn GB Points on every delivered order.', 'सामान आने पर नकद या UPI। हर ऑर्डर पर GB पॉइंट्स।')]];
+    ['💵', tr('Pay on delivery', 'डिलीवरी पर भुगतान'), tr('Cash or UPI when your order arrives. Earn Ganesh Bhandar Points on every delivered order.', 'सामान आने पर नकद या UPI। हर ऑर्डर पर गणेश भंडार पॉइंट्स।')]];
   let i = 0;
   const body = h('div');
   const draw = () => { body.textContent = ''; const [e, t1, t2] = steps[i];

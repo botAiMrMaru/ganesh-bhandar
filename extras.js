@@ -1,4 +1,4 @@
-/* GB Ganesh Bhandar: extras (kits, festivals, maps, location pin, call button, reminders, share links, price list,
+/* Ganesh Bhandar: extras (kits, festivals, maps, location pin, call button, reminders, share links, price list,
    substitutes, delivery ratings, greeting card, Hindi voice order, daily deals, area checker).
    Uses window.GBS (app.js) and window.GBX (features.js). No third-party code except vendored Leaflet (maps). No trackers. */
 (() => {
@@ -164,7 +164,7 @@ function renderContact() {
   const ar = (DATA.areas.length ? DATA.areas : []).map(a => { const f = (SH.delivery_areas || []).find(x => x.name === a.name) || {}; return [a, f]; });
   view(h('h1', { class: 'sec' }, '📍 ' + tr('Visit or call us', 'आइए या कॉल करें')),
     h('div', { class: 'panel' },
-      h('div', { class: 'mapwrap' }, h('iframe', { class: 'mapframe', title: tr('Map of GB Ganesh Bhandar, Siliguri', 'जीबी गणेश भंडार, सिलीगुड़ी का नक्शा'), src: mapsEmbed(), loading: 'lazy', referrerpolicy: 'no-referrer', allowfullscreen: false })),
+      h('div', { class: 'mapwrap' }, h('iframe', { class: 'mapframe', title: tr('Map of Ganesh Bhandar, Siliguri', 'गणेश भंडार, सिलीगुड़ी का नक्शा'), src: mapsEmbed(), loading: 'lazy', referrerpolicy: 'no-referrer', allowfullscreen: false })),
       h('p', { class: 'small' }, SH.address),
       h('div', { class: 'row' }, h('a', { class: 'btn g', href: SH.maps_url, target: '_blank', rel: 'noopener noreferrer' }, '📍 ' + tr('Open on Google Maps', 'गूगल मैप पर खोलें')),
         h('a', { class: 'btn o', href: dirUrl(), target: '_blank', rel: 'noopener noreferrer' }, '🧭 ' + tr('Get directions', 'रास्ता देखें'))),

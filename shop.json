@@ -1,8 +1,8 @@
 {
  "_readme": "Shop details used across the website and app. Values starting with FILL_ stay hidden until filled. The UPI QR and payee name are public so customers can pay. Bank account number and IFSC are NOT stored here; they are shown only to signed-in customers from the server.",
- "name": "GB Ganesh Bhandar",
+ "name": "Ganesh Bhandar",
  "short_name": "Ganesh Bhandar",
- "name_hi": "जीबी गणेश भंडार",
+ "name_hi": "गणेश भंडार",
  "established": 1988,
  "tagline": "Wholesale & Retail Grocery, Spices & Dry Fruits · Siliguri",
  "tagline_hi": "थोक और खुदरा किराना, मसाले और ड्राई फ्रूट्स · सिलीगुड़ी",
@@ -23,7 +23,7 @@
   "owner": "Sohit Agarwal",
   "owner_hi": "सोहित अग्रवाल"
  },
- "address": "GB Ganesh Bhandar, Station Feeder Road, Ward 27, Mahananda Para (Mahabirsthan), Siliguri, West Bengal 734004",
+ "address": "Ganesh Bhandar, Station Feeder Road, Ward 27, Mahananda Para (Mahabirsthan), Siliguri, West Bengal 734004",
  "address_short": "Station Feeder Rd, Mahananda Para",
  "city": "Siliguri",
  "pincode": "734004",
@@ -35,7 +35,7 @@
  "upi_id": "MAB.037135039160165@AXISBANK",
  "google_rating": 4.3,
  "google_reviews": 15,
- "maps_url": "https://www.google.com/maps/search/?api=1&query=GB+Ganesh+Bhandar+Station+Feeder+Road+Mahananda+Para+Siliguri",
+ "maps_url": "https://www.google.com/maps/search/?api=1&query=Ganesh+Bhandar+Station+Feeder+Road+Mahananda+Para+Siliguri",
  "hours": {
   "days": [
    1,

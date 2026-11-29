@@ -14,7 +14,7 @@ GB.payDlg = async (pre = {}) => {
 };
 function dueMap(ledger) { const d = {}; ledger.forEach(l => d[l.customer_id] = (d[l.customer_id] || 0) + Number(l.amount)); return d; }
 function reminderText(c, due, oldest) {
-  return `Namaste ${c.name} ji 🙏\n\nThis is a gentle reminder from GB Ganesh Bhandar, Siliguri. Your pending balance is ${rs(due)}${oldest ? ` (since ${fd(oldest)})` : ''}.\n\nYou can pay by UPI or cash at the shop. Please ignore if already paid. Thank you!\n\n– GB Ganesh Bhandar, Station Feeder Rd · ${S.shop.phone_display}`;
+  return `Namaste ${c.name} ji 🙏\n\nThis is a gentle reminder from Ganesh Bhandar, Siliguri. Your pending balance is ${rs(due)}${oldest ? ` (since ${fd(oldest)})` : ''}.\n\nYou can pay by UPI or cash at the shop. Please ignore if already paid. Thank you!\n\n– Ganesh Bhandar, Station Feeder Rd · ${S.shop.phone_display}`;
 }
 
 // ---------------- Customers ----------------

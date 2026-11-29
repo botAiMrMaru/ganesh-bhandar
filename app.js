@@ -1,4 +1,4 @@
-/* GB Ganesh Bhandar storefront. No third-party code except the optional, self-hosted supabase.js. */
+/* Ganesh Bhandar storefront. No third-party code except the optional, self-hosted supabase.js. */
 'use strict';
 (() => {
 if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.textContent = ''; return; } }
@@ -36,7 +36,7 @@ const T = {
   en: { home: 'Home', categories: 'Categories', orders: 'Orders', account: 'Account', cart: 'Cart', offers: 'Offers', search: 'Search “atta”, “dal”, “ghee”…',
     add: 'ADD', seeAll: 'See all', shopByCat: 'Shop by category', bestsellers: 'Bestsellers', buyAgain: 'Buy again', combos: 'One-tap combos', combosSub: 'Monthly ration, spice trio and catering kits in one tap',
     addPack: '+ Add pack', estTotal: 'Pack total', offersT: 'Offers & coupons', story: 'Our story', since: 'Since 1988', storyT: 'Three generations of trust',
-    storyP: 'GB Ganesh Bhandar opened its doors in 1988 on Station Feeder Road, Mahananda Para (Mahabirsthan). We have served Siliguri families, caterers, restaurants and charitable trusts ever since: pure spices, fresh dals and atta, cooking oils, ghee tins and dry fruits, at fair retail and wholesale rates.',
+    storyP: 'Ganesh Bhandar opened its doors in 1988 on Station Feeder Road, Mahananda Para (Mahabirsthan). We have served Siliguri families, caterers, restaurants and charitable trusts ever since: pure spices, fresh dals and atta, cooking oils, ghee tins and dry fruits, at fair retail and wholesale rates.',
     years: 'years serving Siliguri', skus: 'everyday items', rating: 'on Google', openNow: 'Open now', closedNow: 'Closed now', closes: 'Closes', opens: 'Opens at', opensTomorrow: 'Opens tomorrow',
     hours: 'Store hours & location', directions: 'Get directions', mapsOpen: 'Open on Google Maps', shareShop: 'Share shop', call: 'Call store', waOrder: 'Order on WhatsApp', b2b: 'B2B wholesale quote',
     delivery: 'Home delivery across Siliguri', deliverySub: 'Skip carrying heavy ration bags. Order here or send your list on WhatsApp.', tapArea: 'Tap your area',
@@ -63,7 +63,7 @@ const T = {
   hi: { home: 'होम', categories: 'श्रेणियाँ', orders: 'ऑर्डर', account: 'खाता', cart: 'कार्ट', offers: 'ऑफ़र', search: '“आटा”, “दाल”, “घी” खोजें…',
     add: 'जोड़ें', seeAll: 'सभी देखें', shopByCat: 'श्रेणी से खरीदें', bestsellers: 'सबसे ज़्यादा बिकने वाले', buyAgain: 'फिर से खरीदें', combos: 'वन-टैप कॉम्बो', combosSub: 'मासिक राशन, मसाला तिकड़ी और कैटरिंग किट एक टैप में',
     addPack: '+ पैक जोड़ें', estTotal: 'पैक कुल', offersT: 'ऑफ़र और कूपन', story: 'हमारी कहानी', since: '1988 से', storyT: 'तीन पीढ़ियों का भरोसा',
-    storyP: 'जीबी गणेश भंडार 1988 में स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) में खुला। तब से हम सिलीगुड़ी के परिवारों, कैटरर्स, रेस्टोरेंट और ट्रस्टों की सेवा कर रहे हैं: शुद्ध मसाले, ताज़ी दालें और आटा, खाने का तेल, घी के टिन और ड्राई फ्रूट्स, सही खुदरा और थोक दाम पर।',
+    storyP: 'गणेश भंडार 1988 में स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) में खुला। तब से हम सिलीगुड़ी के परिवारों, कैटरर्स, रेस्टोरेंट और ट्रस्टों की सेवा कर रहे हैं: शुद्ध मसाले, ताज़ी दालें और आटा, खाने का तेल, घी के टिन और ड्राई फ्रूट्स, सही खुदरा और थोक दाम पर।',
     years: 'साल से सिलीगुड़ी की सेवा', skus: 'रोज़ की चीज़ें', rating: 'गूगल पर', openNow: 'अभी खुला है', closedNow: 'अभी बंद है', closes: 'बंद होगा', opens: 'खुलेगा', opensTomorrow: 'कल खुलेगा',
     hours: 'दुकान का समय और पता', directions: 'रास्ता देखें', mapsOpen: 'गूगल मैप पर खोलें', shareShop: 'दुकान शेयर करें', call: 'कॉल करें', waOrder: 'व्हाट्सऐप पर ऑर्डर', b2b: 'B2B थोक कोटेशन',
     delivery: 'पूरे सिलीगुड़ी में होम डिलीवरी', deliverySub: 'भारी राशन बैग उठाने की ज़रूरत नहीं। यहाँ ऑर्डर करें या व्हाट्सऐप पर लिस्ट भेजें।', tapArea: 'अपना इलाका चुनें',
@@ -396,14 +396,14 @@ function heroEl() {
   const s = hoursState();
   return h('section', { class: 'hero', 'aria-label': 'Welcome' },
     h('picture', null, h('source', { srcset: 'img/photo/hero-720.webp 720w, img/photo/hero-1376.webp 1376w', sizes: '100vw', type: 'image/webp' }),
-      h('img', { class: 'bg', src: 'img/photo/hero-720.webp', alt: 'Spices, dals, dry fruits and cooking oils at GB Ganesh Bhandar', fetchpriority: 'high' })),
+      h('img', { class: 'bg', src: 'img/photo/hero-720.webp', alt: 'Spices, dals, dry fruits and cooking oils at Ganesh Bhandar', fetchpriority: 'high' })),
     h('div', { class: 'shade' }),
     h('div', { class: 'pills' }, h('span', { class: 'pill o', 'data-hours': '' }), h('span', { class: 'pill s' }, `★ ${SHOP.google_rating} on Google (${SHOP.google_reviews} reviews)`), SHOP.gstin ? h('span', { class: 'pill c' }, '✓ GST verified') : null),
     h('span', { class: 'pill', style: null }, '🪔 ' + t('since')),
     h('h1', null, lang === 'hi' ? 'सिलीगुड़ी का भरोसेमंद थोक और खुदरा किराना, मसाले और ड्राई फ्रूट्स' : 'Wholesale & Retail Groceries, Pure Spices & Dry Fruits in Siliguri'),
     h('p', null, lang === 'hi' ? 'स्टेशन फीडर रोड, महानंदा पाड़ा (महाबीरस्थान) से 1988 से। घर बैठे ऑर्डर करें, डिलीवरी पर नकद या UPI।' : 'Serving Siliguri families, caterers, restaurants and trusts from Station Feeder Road, Mahananda Para since 1988. Order here, pay cash or UPI on delivery.'),
     h('div', { class: 'cta' }, h('a', { class: 'btn y', href: '#/c/' + CAT.categories[0].id }, lang === 'hi' ? 'अभी खरीदें' : 'Shop now'),
-      h('button', { class: 'btn wa', type: 'button', onclick: () => openWA('Namaste GB Ganesh Bhandar! I would like to place a grocery order.') }, t('waOrder')),
+      h('button', { class: 'btn wa', type: 'button', onclick: () => openWA('Namaste Ganesh Bhandar! I would like to place a grocery order.') }, t('waOrder')),
       h('a', { class: 'btn w', href: '#/b2b' }, t('b2b'))),
     h('div', { class: 'qinfo' }, h('div', null, h('b', null, SHOP.hours.label.split(',')[0]), SHOP.hours.label.split(',')[1]), h('div', null, h('b', null, t('call')), SHOP.phone_display), h('div', null, h('b', null, 'Siliguri'), SHOP.address_short)));
 }
@@ -607,7 +607,7 @@ function upiLink(amt) {
   if (placeholder(SHOP.upi_id)) return '';
   const q = new URLSearchParams({ pa: SHOP.upi_id, pn: SHOP.pay_to || 'GANESH BHANDAR', cu: 'INR' });
   if (amt > 0) q.set('am', Number(amt).toFixed(2));
-  q.set('tn', 'GB Ganesh Bhandar');
+  q.set('tn', 'Ganesh Bhandar');
   return 'upi://pay?' + q.toString();
 }
 function payBox() {
@@ -735,7 +735,7 @@ function mapSvg(cur) {
   mk('path', { d: 'M30 140 C 90 120, 120 60, 200 70 S 300 40, 330 30', stroke: '#166534', 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '6 6' });
   mk('circle', { cx: 30, cy: 140, r: 9, fill: '#f59e0b' }); mk('circle', { cx: 330, cy: 30, r: 9, fill: '#166534' });
   const tx = (x, y, s) => { const e = mk('text', { x, y, 'font-size': 11, 'font-weight': 700, fill: 'currentColor' }); e.textContent = s; };
-  tx(16, 162, 'GB Store'); tx(300, 54, 'You');
+  tx(16, 162, 'Shop'); tx(300, 54, 'You');
   if (cur === 3) { const g = mk('text', { 'font-size': 20, class: 'rider' }); g.textContent = '🛵'; }
   return svg;
 }
