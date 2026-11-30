@@ -368,7 +368,22 @@ body:has(#cartbar:not([hidden])) .fabs{bottom:calc(138px + env(safe-area-inset-b
 .panel .inp+.inp,.panel textarea.inp{margin-top:8px}
 .microw{text-align:center;margin:12px 0}.bigmic{width:84px;height:84px;border-radius:50%;font-size:34px;padding:0}.bigmic.on{animation:micpulse 1s infinite;background:#dc2626}
 @keyframes micpulse{50%{transform:scale(1.08)}}
+.mic-hint{margin:8px 0 0}.mic-live{display:none;margin:8px 0 0;color:#dc2626;font-weight:800}
+.microw:has(.on) .mic-live{display:block}.microw:has(.on) .mic-hint{display:none}
+.vout{margin-top:4px}
+.vcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vcard:last-of-type{border-bottom:0}
+.vcard img{width:56px;height:56px;border-radius:10px;background:#fafafa;flex:0 0 auto;object-fit:cover}
+.vcard .nm{flex:1;min-width:160px;font-size:13px;font-weight:600}
+.vcard .said{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.vcard .dym{display:block;font-size:11px;font-weight:700;color:var(--g);margin:2px 0}
+.vcard select.inp{margin-top:4px;width:100%}
+.vcard .vprice{font-size:13px;white-space:nowrap}
+.vrm{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--mut);font-size:20px;line-height:1;flex:0 0 auto}
+.vrm:hover,.vrm:focus{color:#b91c1c;border-color:#b91c1c}
 .vmiss{color:#b91c1c}
+html.dark .vrm{background:var(--card);color:var(--ink)}
+html.dark .bigmic.on{background:#dc2626}
 /* price list */
 .pl h1{font-size:20px}.plcat{margin-top:12px;break-inside:avoid-page}.plcat h2{font-size:15px;background:var(--y2);padding:4px 8px;border-radius:6px}
 .pl table{width:100%;border-collapse:collapse;font-size:13px}.pl th,.pl td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}.pl .r{text-align:right}

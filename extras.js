@@ -439,46 +439,84 @@ function renderGreet() {
 }
 
 // ---------- Hindi / English voice ordering: speak a list, we match it to items ----------
-const SRX = window.SpeechRecognition || window.webkitSpeechRecognition;
-const NUMW = { 'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'छे': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10, 'बीस': 20, 'ek': 1, 'do': 2, 'teen': 3, 'char': 4, 'paanch': 5, 'panch': 5, 'chhe': 6, 'saat': 7, 'aath': 8, 'nau': 9, 'das': 10 };
-function normSpoken(seg) {
-  let s = ' ' + seg.toLowerCase() + ' ';
-  s = s.replace(/(आधा|aadha|adha)\s*(किलो|kilo|kg)/g, ' 0.5 kg ').replace(/(सवा|sawa)\s*(किलो|kilo|kg)/g, ' 1.25 kg ').replace(/(डेढ़|डेढ|dedh)\s*(किलो|kilo|kg)?/g, ' 1.5 kg ').replace(/(ढाई|dhai)\s*(किलो|kilo|kg)?/g, ' 2.5 kg ').replace(/(पौन|paun)\s*(किलो|kilo|kg)/g, ' 0.75 kg ');
-  s = s.split(/\s+/).map(w => (NUMW[w] != null ? String(NUMW[w]) : w)).join(' ');
-  return s.replace(/\b(please|chahiye|chahie|dena|do|de|दे|दीजिए|दीजिये|चाहिए|चाहिये|मुझे|हमें|भैया|bhaiya)\b/g, ' ').replace(/\s+/g, ' ').trim();
-}
-function parseSpoken(text) {
-  return String(text).split(/\s*(?:,|\n|;|\bor\b|\band\b|\baur\b|और|तथा|फिर|\bphir\b)\s*/i).map(x => x.trim()).filter(Boolean).map(seg => { const r = X.parseLine(normSpoken(seg)); return r ? Object.assign(r, { said: seg }) : null; }).filter(Boolean);
-}
 function renderVoice() {
-  let rec = null, rows = [];
-  const ta = h('textarea', { class: 'inp', id: 'v-text', rows: 3, maxlength: 400, placeholder: tr('e.g. 2 kg atta, ek kilo cheeni, aadha kilo dal', 'जैसे: 2 किलो आटा, एक किलो चीनी, आधा किलो दाल') });
-  const out = h('div', { class: 'vout' }), lang = h('select', { class: 'inp', id: 'v-lang', 'aria-label': tr('Language', 'भाषा') }, h('option', { value: 'hi-IN', selected: S.lang === 'hi' }, 'हिन्दी (Hindi)'), h('option', { value: 'en-IN', selected: S.lang !== 'hi' }, 'English'));
+  let rows = [];
+  const LP = window.GBList;
+  const ta = h('textarea', { class: 'inp', id: 'v-text', rows: 3, maxlength: 1000, placeholder: tr('e.g. 2 kg atta, ek kilo cheeni, aadha kilo dal', 'जैसे: 2 किलो आटा, एक किलो चीनी, आधा किलो दाल') });
+  const out = h('div', { class: 'vout', 'aria-live': 'polite' });
+  const hint = h('p', { class: 'mic-hint muted small' }, tr('Tap the mic and say your whole list. We stop when you pause.', 'माइक दबाकर पूरी लिस्ट बोलें। रुकते ही हम सुनना बंद कर देंगे।'));
+  const lang = h('select', { class: 'inp', id: 'v-lang', 'aria-label': tr('Language', 'भाषा') }, h('option', { value: 'hi-IN', selected: S.lang === 'hi' }, 'हिन्दी (Hindi)'), h('option', { value: 'en-IN', selected: S.lang !== 'hi' }, 'English'));
+  const lineTotal = r => {
+    if (!r.pick) return 0;
+    const q = Number(r.qty) || 0;
+    return (S.unitFor ? S.unitFor(r.pick, q) : r.pick.price) * q;
+  };
+  const allTotal = () => rows.reduce((s, r) => s + lineTotal(r), 0);
+  const stepOf = r => (r.qty && !Number.isInteger(Number(r.qty))) || (r.wantUnit && r.wantUnit !== 'pc' && r.wantUnit !== 'dozen' && r.wantUnit !== 'bottle') ? 0.5 : 1;
   const draw = () => {
     out.textContent = '';
     if (!rows.length) return;
-    out.append(h('div', { class: 'panel' }, h('h2', null, tr('We found', 'हमें मिला')),
-      rows.map(r => { if (!r.pick) return h('div', { class: 'line vmiss' }, h('div', { class: 'nm' }, `“${r.said}”`, h('small', null, tr('No match. Try another name or call us.', 'कोई मेल नहीं। दूसरा नाम बोलें या हमें कॉल करें।'))));
-        const selp = h('select', { class: 'inp', 'aria-label': tr('Choose item', 'चीज़ चुनें'), onchange: e => { r.pick = r.cands.find(c => c.id === e.target.value) || r.pick; draw(); } }, r.cands.map(c => h('option', { value: c.id, selected: c === r.pick }, `${c.name} ${c.size || ''} · ${rs(c.price)}`)));
-        return h('div', { class: 'line' }, h('div', { class: 'nm' }, h('small', null, `“${r.said}”`), selp),
-          h('span', { class: 'step' }, h('button', { type: 'button', 'aria-label': tr('Less', 'कम'), onclick: () => { r.qty = Math.max(1, r.qty - 1); draw(); } }, '−'), h('span', null, r.qty), h('button', { type: 'button', 'aria-label': tr('More', 'ज़्यादा'), onclick: () => { r.qty = Math.min(S.MAXQ, r.qty + 1); draw(); } }, '+')));
-      }),
-      h('button', { class: 'btn g full', type: 'button', onclick: () => { const n = X.addItems(rows.filter(r => r.pick).map(r => [r.pick.id, r.qty])); toast(tr(`${n} items added to cart`, `${n} आइटम कार्ट में जोड़े`)); go('#/cart'); } }, '🛒 ' + tr('Add to cart', 'कार्ट में डालें'))));
+    const cards = rows.map((r, i) => {
+      const said = r.said || r.line || r.name || '';
+      const step = stepOf(r);
+      const minQ = step < 1 ? 0.5 : 1;
+      const rm = h('button', { class: 'vrm', type: 'button', 'aria-label': tr('Remove', 'हटाएँ'), onclick: () => { rows.splice(i, 1); draw(); } }, '×');
+      if (!r.pick && !(r.cands && r.cands.length)) {
+        return h('div', { class: 'vcard vmiss' }, h('div', { class: 'nm' }, h('span', { class: 'said' }, '“' + said + '”'), h('small', null, tr('We could not find this. Try another name, or call us.', 'यह नहीं मिला। दूसरा नाम लिखें, या हमें कॉल करें।'))), rm);
+      }
+      const label = (!r.pick || r.confidence === 'low' || r.confidence === 'mid')
+        ? tr('Did you mean', 'क्या आप यह कहना चाह रहे थे')
+        : tr('Matched', 'मेल');
+      const cands = (r.cands && r.cands.length) ? r.cands : (r.pick ? [r.pick] : []);
+      if (r.pick && !cands.some(c => c.id === r.pick.id)) cands.unshift(r.pick);
+      const selp = h('select', { class: 'inp', 'aria-label': tr('Choose item', 'चीज़ चुनें'), onchange: e => {
+        r.pick = cands.find(c => c.id === e.target.value) || r.pick;
+        if (LP && r.wantQty && r.pick) {
+          const again = LP.matchList((r.wantQty || '') + ' ' + (r.wantUnit || '') + ' ' + r.pick.name, [r.pick].concat(cands), (S.CAT && S.CAT.aliases) || {}, S.MAXQ)[0];
+          if (again && again.pick && again.pick.id === r.pick.id) r.qty = again.qty;
+        }
+        draw();
+      } }, cands.map(c => h('option', { value: c.id, selected: r.pick && c.id === r.pick.id }, `${c.name}${c.size ? ' · ' + c.size : ''} · ${rs(c.price)}`)));
+      const qty = Number(r.qty) || minQ;
+      const stepEl = h('span', { class: 'step' },
+        h('button', { type: 'button', 'aria-label': tr('Less', 'कम'), onclick: () => { r.qty = Math.max(minQ, Math.round((qty - step) * 100) / 100); draw(); } }, '−'),
+        h('span', null, qty),
+        h('button', { type: 'button', 'aria-label': tr('More', 'ज़्यादा'), onclick: () => { r.qty = Math.min(S.MAXQ, Math.round((qty + step) * 100) / 100); draw(); } }, '+'));
+      const img = (S.pimg && r.pick) ? S.pimg(r.pick) : null;
+      const price = h('b', { class: 'vprice' }, rs(lineTotal(r)));
+      return h('div', { class: 'vcard' },
+        img,
+        h('div', { class: 'nm' }, h('span', { class: 'said' }, '“' + said + '”'), h('span', { class: 'dym' }, label), selp),
+        stepEl, price, rm);
+    });
+    const n = rows.filter(r => r.pick).length;
+    const add = h('button', { class: 'btn g full', type: 'button', disabled: !n, onclick: () => {
+      const pack = rows.filter(r => r.pick).map(r => [r.pick.id, r.qty]);
+      const added = X.addItems(pack);
+      toast(tr(`${added} items added to cart`, `${added} आइटम कार्ट में जोड़े`));
+      go('#/cart');
+    } }, '🛒 ' + tr('Add all to cart', 'सब कार्ट में डालें') + (n ? ' · ' + rs(allTotal()) : ''));
+    out.append(h('div', { class: 'panel' }, h('h2', null, tr('We found', 'हमें मिला')), cards, add));
   };
-  const find = () => { rows = parseSpoken(ta.value); if (!rows.length) toast(tr('Please say or type some items first', 'पहले कुछ चीज़ें बोलें या लिखें')); draw(); };
-  const mic = h('button', { class: 'btn g bigmic', type: 'button', 'aria-label': tr('Tap and speak', 'टैप करके बोलें'), onclick: e => {
-    if (X.listenVoice) {
-      X.listenVoice(text => { ta.value = (ta.value ? ta.value + ', ' : '') + clean(text, 200); find(); }, lang.value, e.currentTarget);
-      return;
-    }
-    if (!SRX) return toast(tr('Voice search not available on this phone, please type', 'इस फ़ोन पर बोलकर खोज उपलब्ध नहीं, लिखकर खोजें'));
-    try { if (rec) rec.abort(); } catch (er) {}
-    rec = new SRX(); rec.lang = lang.value; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1; e.currentTarget.classList.add('on');
-    rec.onresult = ev => { ta.value = (ta.value ? ta.value + ', ' : '') + clean(ev.results[0][0].transcript, 200); find(); };
-    rec.onerror = ev => toast(ev.error === 'not-allowed' ? tr('Please allow the microphone', 'माइक्रोफ़ोन की अनुमति दें') : tr('Could not hear that. Try again.', 'सुनाई नहीं दिया, फिर बोलें'));
-    rec.onend = () => mic.classList.remove('on'); rec.start(); vib(15); toast('🎤 ' + tr('Listening…', 'सुन रहे हैं…')); } }, '🎤');
-  view(h('h1', { class: 'sec' }, '🎤 ' + tr('Order by voice', 'बोलकर ऑर्डर करें')), h('p', { class: 'small muted' }, tr('Say your list, like “2 kg atta, ek kilo cheeni aur aadha kilo dal”. We match it to our items and you confirm before adding to the cart.', 'अपनी लिस्ट बोलें, जैसे “2 किलो आटा, एक किलो चीनी और आधा किलो दाल”। हम चीज़ें मिलाएँगे, कार्ट में डालने से पहले आप पक्का करें।')),
-    h('div', { class: 'panel' }, lang, h('div', { class: 'microw' }, mic), ta, h('button', { class: 'btn o', type: 'button', onclick: find }, tr('Find items', 'चीज़ें ढूँढें'))), out);
+  const find = () => {
+    const raw = (ta.value || '').trim();
+    if (!raw) { rows = []; draw(); return toast(tr('Please say or type some items first', 'पहले कुछ चीज़ें बोलें या लिखें')); }
+    if (X.parseShoppingList) rows = X.parseShoppingList(raw);
+    else if (LP && LP.matchList) rows = LP.matchList(raw, Array.from(S.P.values()), (S.CAT && S.CAT.aliases) || {}, S.MAXQ);
+    else rows = [];
+    if (!rows.length) toast(tr('Please say or type some items first', 'पहले कुछ चीज़ें बोलें या लिखें'));
+    draw();
+  };
+  const mic = h('button', { class: 'btn g bigmic', type: 'button', 'aria-pressed': 'false', 'aria-label': tr('Tap and speak your list', 'टैप करके अपनी लिस्ट बोलें'), onclick: e => {
+    if (!X.listenVoice) return toast(tr('Voice search not available on this phone, please type', 'इस फ़ोन पर बोलकर खोज उपलब्ध नहीं, लिखकर खोजें'));
+    X.listenVoice(text => { ta.value = (LP ? LP.cleanSpeech(text) : String(text || '').trim()); find(); }, lang.value, e.currentTarget, {
+      list: true,
+      onInterim: t => { ta.value = String(t || ''); }
+    });
+  } }, '🎤');
+  view(h('h1', { class: 'sec' }, '🎤 ' + tr('Order by voice', 'बोलकर ऑर्डर करें')),
+    h('p', { class: 'small muted' }, tr('Say your list, like “2 kg atta, ek kilo cheeni aur aadha kilo dal”. Each item gets its own card. Check, then add all to the cart.', 'अपनी लिस्ट बोलें, जैसे “2 किलो आटा, एक किलो चीनी और आधा किलो दाल”। हर चीज़ का अलग कार्ड बनेगा। जाँच कर सब कार्ट में डालें।')),
+    h('div', { class: 'panel' }, lang, h('div', { class: 'microw' }, mic, hint, h('p', { class: 'mic-live' }, tr('Listening… speak now', 'सुन रहे हैं… अब बोलें'))), ta, h('button', { class: 'btn o', type: 'button', onclick: find }, tr('Find items', 'चीज़ें ढूँढें'))), out);
 }
 
 // ---------- call / WhatsApp buttons, account links, wiring ----------

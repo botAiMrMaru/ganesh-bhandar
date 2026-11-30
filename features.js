@@ -137,38 +137,102 @@ function renderAlerts() {
 // ---------- voice search ----------
 // Android WebView has no working Web Speech API, so the shop app injects window.GBNative.startVoice().
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
+let rec = null, voiceBusy = false, voiceTimer = 0, voiceBtn = null, voiceCancelled = false;
 const hasNativeVoice = () => { try { return !!(window.GBNative && typeof window.GBNative.startVoice === 'function'); } catch (e) { return false; } };
 const hasVoice = () => hasNativeVoice() || !!SR;
 const noVoiceMsg = () => tr('Voice search not available on this phone, please type', 'इस फ़ोन पर बोलकर खोज उपलब्ध नहीं, लिखकर खोजें');
-function listenVoice(onText, lang, btn) {
+const tidySpeech = s => (window.GBList && GBList.cleanSpeech ? GBList.cleanSpeech(s) : String(s || '').replace(/\s+/g, ' ').trim());
+function setVoiceOn(on) {
+  voiceBusy = !!on;
+  const m = voiceBtn || $('#micBtn') || document.querySelector('.bigmic');
+  if (m) {
+    m.classList.toggle('on', !!on);
+    m.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  if (voiceTimer) { clearTimeout(voiceTimer); voiceTimer = 0; }
+}
+function stopVoiceListen() {
+  voiceCancelled = true;
+  setVoiceOn(false);
+  window.__gbOnVoice = null;
+  try { if (rec) rec.abort(); } catch (e) {}
+  rec = null;
+  try { if (window.GBNative && typeof window.GBNative.stopVoice === 'function') window.GBNative.stopVoice(); } catch (e) {}
+}
+function listenVoice(onText, lang, btn, opts) {
+  opts = opts || {};
+  voiceBtn = btn || voiceBtn;
   const spokenLang = lang || (L() ? 'hi-IN' : 'en-IN');
-  const setOn = on => { const m = btn || $('#micBtn'); if (m) m.classList.toggle('on', !!on); };
+  if (voiceBusy) { stopVoiceListen(); return; }
+  voiceCancelled = false;
+  let closed = false;
+  const listMode = !!opts.list;
+  const hearMsg = listMode
+    ? tr('Listening… say your list, then pause', 'सुन रहे हैं… अपनी लिस्ट बोलें, फिर रुकें')
+    : tr('Listening… say an item name', 'सुन रहे हैं… चीज़ का नाम बोलें');
+  const done = (text, err) => {
+    if (closed) return;
+    closed = true;
+    setVoiceOn(false);
+    window.__gbOnVoice = null;
+    if (voiceCancelled && !text) return;
+    try { if (rec) rec.abort(); } catch (e) {}
+    rec = null;
+    if (err === 'unavailable') return toast(noVoiceMsg());
+    if (err === 'denied' || err === 'not-allowed') return toast(tr('Please allow the microphone', 'माइक्रोफ़ोन की अनुमति दें'));
+    if (err === 'cancel' || err === 'cancelled' || err === 'aborted') return;
+    const said = tidySpeech(text || '');
+    if (!said) return toast(tr('Could not hear that. Try again.', 'सुनाई नहीं दिया, फिर बोलें'));
+    onText(said);
+  };
+  setVoiceOn(true);
+  toast('🎤 ' + hearMsg);
+  voiceTimer = setTimeout(() => {
+    try { if (rec) rec.stop(); } catch (e) {}
+    try { if (window.GBNative && typeof window.GBNative.stopVoice === 'function') window.GBNative.stopVoice(); } catch (e) {}
+  }, 12000);
   if (hasNativeVoice()) {
-    setOn(true);
-    toast('🎤 ' + tr('Listening… say an item name', 'सुन रहे हैं… चीज़ का नाम बोलें'));
     window.__gbOnVoice = (text, err) => {
+      if (err === 'partial') {
+        if (opts.onInterim && text) opts.onInterim(String(text));
+        return;
+      }
       window.__gbOnVoice = null;
-      setOn(false);
-      if (err === 'unavailable') return toast(noVoiceMsg());
-      if (err === 'denied') return toast(tr('Please allow the microphone', 'माइक्रोफ़ोन की अनुमति दें'));
-      if (err === 'cancel' || err === 'cancelled') return;
-      if (!text) return toast(tr('Could not hear that. Try again.', 'सुनाई नहीं दिया, फिर बोलें'));
-      onText(text);
+      done(text, err);
     };
     try { window.GBNative.startVoice(spokenLang); vib(15); }
-    catch (e) { window.__gbOnVoice = null; setOn(false); toast(noVoiceMsg()); }
+    catch (e) { window.__gbOnVoice = null; setVoiceOn(false); toast(noVoiceMsg()); }
     return;
   }
-  if (!SR) return toast(noVoiceMsg());
+  if (!SR) { setVoiceOn(false); return toast(noVoiceMsg()); }
   try { if (rec) rec.abort(); } catch (e) {}
-  rec = new SR(); rec.lang = spokenLang; rec.interimResults = false; rec.maxAlternatives = 1;
-  setOn(true);
-  toast('🎤 ' + tr('Listening… say an item name', 'सुन रहे हैं… चीज़ का नाम बोलें'));
-  rec.onresult = e => { onText(e.results[0][0].transcript || ''); };
-  rec.onerror = e => toast(e.error === 'not-allowed' ? tr('Please allow the microphone', 'माइक्रोफ़ोन की अनुमति दें') : tr('Could not hear that. Try again.', 'सुनाई नहीं दिया, फिर बोलें'));
-  rec.onend = () => setOn(false);
-  try { rec.start(); vib(15); } catch (e) { setOn(false); toast(noVoiceMsg()); }
+  rec = new SR();
+  rec.lang = spokenLang;
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  let finalText = '';
+  rec.onresult = e => {
+    let interim = '', fin = '';
+    for (let i = 0; i < e.results.length; i++) {
+      const t = (e.results[i][0] && e.results[i][0].transcript) || '';
+      if (e.results[i].isFinal) fin += t + ' ';
+      else interim += t + ' ';
+    }
+    if (fin.trim()) finalText = fin.trim();
+    const cur = (finalText + ' ' + interim).trim();
+    if (opts.onInterim && cur) opts.onInterim(cur);
+  };
+  rec.onerror = e => {
+    const err = e && e.error;
+    if (err === 'no-speech' || err === 'aborted') return;
+    done('', err);
+  };
+  rec.onend = () => {
+    rec = null;
+    done(finalText, finalText ? null : 'fail');
+  };
+  try { rec.start(); vib(15); } catch (e) { setVoiceOn(false); toast(noVoiceMsg()); }
 }
 function startVoice(onText) {
   listenVoice(said => {
@@ -184,7 +248,13 @@ function addMic() {
 
 // ---------- paste / speak / photo a shopping list ----------
 const UNITW = { kg: 'kg', kilo: 'kg', kgs: 'kg', g: 'g', gm: 'g', gram: 'g', grams: 'g', l: 'L', ltr: 'L', litre: 'L', liter: 'L', lt: 'L', ml: 'ml', pc: 'pc', pcs: 'pc', packet: 'pc', pkt: 'pc', pack: 'pc', x: 'pc' };
+function catalogProducts() { return Array.from((S.P && S.P.values && S.P.values()) || []); }
 function parseLine(line) {
+  if (window.GBList && GBList.parseLine) {
+    const r = GBList.parseLine(line, catalogProducts(), (S.CAT && S.CAT.aliases) || {}, S.MAXQ);
+    if (!r) return null;
+    return Object.assign({ line: r.said || line }, r);
+  }
   let s = latin(clean(line, 100)).toLowerCase().replace(/[•*\-–]+/g, ' ');
   let num = null, unit = '';
   const m = s.match(/(\d+(?:\.\d+)?)\s*(kgs?|kilo|grams?|gms?|g|ltr|litre|liter|lt|l|ml|pcs?|packet|pkt|pack|x)?\b/);
@@ -203,13 +273,19 @@ function parseLine(line) {
   } else if (num && Number.isInteger(num) && num <= 20) qty = num;
   return { line, q: s, cands, pick, qty };
 }
+function parseShoppingList(text) {
+  if (window.GBList && GBList.matchList) {
+    return GBList.matchList(text, catalogProducts(), (S.CAT && S.CAT.aliases) || {}, S.MAXQ).map(r => Object.assign({ line: r.said }, r));
+  }
+  return String(text || '').split(/\n|,|;/).map(parseLine).filter(Boolean).slice(0, 60);
+}
 function renderList() {
   const ta = h('textarea', { id: 'lst', class: 'inp', rows: 7, maxlength: 2000, placeholder: tr('One item per line, e.g.\n5 kg atta\n2 surf excel\nhaldi powder\n1 L mustard oil', 'हर लाइन में एक चीज़, जैसे:\n5 kg आटा\n2 सर्फ\nहल्दी') });
   ta.value = sessionStorage.getItem('gb_list') || '';
   const out = h('div', { 'aria-live': 'polite' }), shot = h('div', { class: 'shot' });
   const run = () => {
     sessionStorage.setItem('gb_list', ta.value);
-    const rows = ta.value.split(/\n|,|;/).map(parseLine).filter(Boolean).slice(0, 60);
+    const rows = parseShoppingList(ta.value).slice(0, 60);
     out.textContent = '';
     if (!rows.length) return;
     const lines = rows.map(r => {
@@ -242,7 +318,7 @@ function renderList() {
     h('div', { class: 'panel' }, h('p', { class: 'small muted' }, tr('Type, paste, or speak your kirana list. We find each item and you check before adding.', 'अपनी किराना लिस्ट लिखें, पेस्ट करें या बोलें। हम हर चीज़ ढूँढेंगे।')),
       h('label', { class: 'f', for: 'lst' }, tr('Your list', 'आपकी लिस्ट')), ta,
       h('div', { class: 'row' }, h('button', { class: 'btn g', type: 'button', onclick: run }, tr('Find items', 'आइटम खोजें')),
-        hasVoice() ? h('button', { class: 'btn o', type: 'button', onclick: () => startVoice(t => { ta.value = (ta.value ? ta.value + '\n' : '') + t; run(); }) }, '🎤 ' + tr('Speak a line', 'एक लाइन बोलें')) : null,
+        hasVoice() ? h('button', { class: 'btn o', type: 'button', onclick: ev => listenVoice(t => { ta.value = (ta.value ? ta.value + '\n' : '') + tidySpeech(t); run(); }, null, ev.currentTarget, { list: true }) }, '🎤 ' + tr('Speak a line', 'एक लाइन बोलें')) : null,
         h('label', { class: 'btn o', for: 'lstPhoto' }, '📷 ' + tr('Photo of list', 'लिस्ट की फ़ोटो')), file)),
     shot, out);
   if (ta.value) run();
@@ -503,6 +579,6 @@ function afterInit() {
 window.GBX = {
   routes: { about: renderAbout, kits: renderKits, recipes: renderRecipes, list: renderList, monthly: renderMonthly, subs: renderSubs, rewards: renderRewards, khata: renderKhata, alerts: renderAlerts, share: renderShare },
   nav: { subs: 'account', rewards: 'account', khata: 'account', alerts: 'account', monthly: 'orders' },
-  homeTop, homeMid, cardExtra, cartTools, pointsBox, pointsToUse: () => ptsChoice, shareStatusBtn, accountLinks, afterInit, parseLine, allOrders, addItems, recipeCard, listenVoice, hasVoice
+  homeTop, homeMid, cardExtra, cartTools, pointsBox, pointsToUse: () => ptsChoice, shareStatusBtn, accountLinks, afterInit, parseLine, parseShoppingList, allOrders, addItems, recipeCard, listenVoice, hasVoice, stopVoiceListen
 };
 })();
