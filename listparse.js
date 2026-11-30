@@ -504,8 +504,9 @@ function scoreProduct(p, meta, want) {
       const pbase = psz.base.n;
       const sameFamily = unitsCompatible(psz.base.unit, want.unit, meta.fluid) || (meta.fluid && ((psz.base.unit === 'kg' || psz.base.unit === 'L') && (want.unit === 'kg' || want.unit === 'L')));
       if (sameFamily && nearly(pbase, wn)) s += 8;
-      else if (sameFamily && pbase > 0 && wn >= pbase && nearly(wn / pbase, Math.round(wn / pbase)) && (wn / pbase) <= 20) s += 3.2;
-      else if (sameFamily && pbase > wn && pbase <= wn * 1.15) s += 2;
+      else if (sameFamily && pbase > 0 && wn >= pbase && nearly(wn / pbase, Math.round(wn / pbase)) && (wn / pbase) <= 20) s += 4;
+      else if (sameFamily && pbase > wn && pbase <= wn * 1.2) s += 2;
+      else if (sameFamily && pbase > wn * 1.2) s -= 6;
     } else if (loose && (want.unit === 'kg' || want.unit === 'L' || (meta.fluid && (want.unit === 'kg' || want.unit === 'L')))) {
       s += 4.2;
     }
