@@ -467,7 +467,11 @@ function renderVoice() {
   };
   const find = () => { rows = parseSpoken(ta.value); if (!rows.length) toast(tr('Please say or type some items first', 'पहले कुछ चीज़ें बोलें या लिखें')); draw(); };
   const mic = h('button', { class: 'btn g bigmic', type: 'button', 'aria-label': tr('Tap and speak', 'टैप करके बोलें'), onclick: e => {
-    if (!SRX) return toast(tr('Voice is not supported in this browser. You can type your list instead.', 'इस ब्राउज़र में आवाज़ नहीं चलती। आप लिखकर भी दे सकते हैं।'));
+    if (X.listenVoice) {
+      X.listenVoice(text => { ta.value = (ta.value ? ta.value + ', ' : '') + clean(text, 200); find(); }, lang.value, e.currentTarget);
+      return;
+    }
+    if (!SRX) return toast(tr('Voice search not available on this phone, please type', 'इस फ़ोन पर बोलकर खोज उपलब्ध नहीं, लिखकर खोजें'));
     try { if (rec) rec.abort(); } catch (er) {}
     rec = new SRX(); rec.lang = lang.value; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1; e.currentTarget.classList.add('on');
     rec.onresult = ev => { ta.value = (ta.value ? ta.value + ', ' : '') + clean(ev.results[0][0].transcript, 200); find(); };

@@ -135,21 +135,50 @@ function renderAlerts() {
 }
 
 // ---------- voice search ----------
+// Android WebView has no working Web Speech API, so the shop app injects window.GBNative.startVoice().
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
-function startVoice(onText) {
-  if (!SR) return toast(tr('Voice search is not supported on this browser', 'इस ब्राउज़र में बोलकर खोज उपलब्ध नहीं'));
+const hasNativeVoice = () => { try { return !!(window.GBNative && typeof window.GBNative.startVoice === 'function'); } catch (e) { return false; } };
+const hasVoice = () => hasNativeVoice() || !!SR;
+const noVoiceMsg = () => tr('Voice search not available on this phone, please type', 'इस फ़ोन पर बोलकर खोज उपलब्ध नहीं, लिखकर खोजें');
+function listenVoice(onText, lang, btn) {
+  const spokenLang = lang || (L() ? 'hi-IN' : 'en-IN');
+  const setOn = on => { const m = btn || $('#micBtn'); if (m) m.classList.toggle('on', !!on); };
+  if (hasNativeVoice()) {
+    setOn(true);
+    toast('🎤 ' + tr('Listening… say an item name', 'सुन रहे हैं… चीज़ का नाम बोलें'));
+    window.__gbOnVoice = (text, err) => {
+      window.__gbOnVoice = null;
+      setOn(false);
+      if (err === 'unavailable') return toast(noVoiceMsg());
+      if (err === 'denied') return toast(tr('Please allow the microphone', 'माइक्रोफ़ोन की अनुमति दें'));
+      if (err === 'cancel' || err === 'cancelled') return;
+      if (!text) return toast(tr('Could not hear that. Try again.', 'सुनाई नहीं दिया, फिर बोलें'));
+      onText(text);
+    };
+    try { window.GBNative.startVoice(spokenLang); vib(15); }
+    catch (e) { window.__gbOnVoice = null; setOn(false); toast(noVoiceMsg()); }
+    return;
+  }
+  if (!SR) return toast(noVoiceMsg());
   try { if (rec) rec.abort(); } catch (e) {}
-  rec = new SR(); rec.lang = L() ? 'hi-IN' : 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-  const mic = $('#micBtn'); if (mic) mic.classList.add('on');
+  rec = new SR(); rec.lang = spokenLang; rec.interimResults = false; rec.maxAlternatives = 1;
+  setOn(true);
   toast('🎤 ' + tr('Listening… say an item name', 'सुन रहे हैं… चीज़ का नाम बोलें'));
-  rec.onresult = e => { const said = clean(e.results[0][0].transcript, 80); const q = latin(said); if (onText) onText(said); else { $('#q').value = q; S.submitSearch(q); } };
+  rec.onresult = e => { onText(e.results[0][0].transcript || ''); };
   rec.onerror = e => toast(e.error === 'not-allowed' ? tr('Please allow the microphone', 'माइक्रोफ़ोन की अनुमति दें') : tr('Could not hear that. Try again.', 'सुनाई नहीं दिया, फिर बोलें'));
-  rec.onend = () => { const m = $('#micBtn'); if (m) m.classList.remove('on'); };
-  rec.start(); vib(15);
+  rec.onend = () => setOn(false);
+  try { rec.start(); vib(15); } catch (e) { setOn(false); toast(noVoiceMsg()); }
+}
+function startVoice(onText) {
+  listenVoice(said => {
+    const q = latin(clean(said, 80));
+    if (onText) onText(said);
+    else { const inp = $('#q'); if (inp) inp.value = q; S.submitSearch(q); }
+  });
 }
 function addMic() {
-  const f = $('#searchForm'); if (!f || $('#micBtn') || !SR) return;
+  const f = $('#searchForm'); if (!f || $('#micBtn') || !hasVoice()) return;
   f.append(h('button', { id: 'micBtn', class: 'mic', type: 'button', 'aria-label': tr('Search by voice', 'बोलकर खोजें'), onclick: () => startVoice() }, '🎤'));
 }
 
@@ -213,7 +242,7 @@ function renderList() {
     h('div', { class: 'panel' }, h('p', { class: 'small muted' }, tr('Type, paste, or speak your kirana list. We find each item and you check before adding.', 'अपनी किराना लिस्ट लिखें, पेस्ट करें या बोलें। हम हर चीज़ ढूँढेंगे।')),
       h('label', { class: 'f', for: 'lst' }, tr('Your list', 'आपकी लिस्ट')), ta,
       h('div', { class: 'row' }, h('button', { class: 'btn g', type: 'button', onclick: run }, tr('Find items', 'आइटम खोजें')),
-        SR ? h('button', { class: 'btn o', type: 'button', onclick: () => startVoice(t => { ta.value = (ta.value ? ta.value + '\n' : '') + t; run(); }) }, '🎤 ' + tr('Speak a line', 'एक लाइन बोलें')) : null,
+        hasVoice() ? h('button', { class: 'btn o', type: 'button', onclick: () => startVoice(t => { ta.value = (ta.value ? ta.value + '\n' : '') + t; run(); }) }, '🎤 ' + tr('Speak a line', 'एक लाइन बोलें')) : null,
         h('label', { class: 'btn o', for: 'lstPhoto' }, '📷 ' + tr('Photo of list', 'लिस्ट की फ़ोटो')), file)),
     shot, out);
   if (ta.value) run();
@@ -474,6 +503,6 @@ function afterInit() {
 window.GBX = {
   routes: { about: renderAbout, kits: renderKits, recipes: renderRecipes, list: renderList, monthly: renderMonthly, subs: renderSubs, rewards: renderRewards, khata: renderKhata, alerts: renderAlerts, share: renderShare },
   nav: { subs: 'account', rewards: 'account', khata: 'account', alerts: 'account', monthly: 'orders' },
-  homeTop, homeMid, cardExtra, cartTools, pointsBox, pointsToUse: () => ptsChoice, shareStatusBtn, accountLinks, afterInit, parseLine, allOrders, addItems, recipeCard
+  homeTop, homeMid, cardExtra, cartTools, pointsBox, pointsToUse: () => ptsChoice, shareStatusBtn, accountLinks, afterInit, parseLine, allOrders, addItems, recipeCard, listenVoice, hasVoice
 };
 })();
