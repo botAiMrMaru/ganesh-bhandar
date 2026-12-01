@@ -477,7 +477,7 @@ GB.scanStock = async function () {
 // ---------------- Live order sync + offline cache (app-wide) ----------------
 const ORD_CACHE = 'gbadm_orders_today';
 GB.cacheTodayOrders = function (orders) {
-  try { const td = today(); const slice = (orders || []).filter(o => GBDB.istDate(new Date(o.created_at)) === td || ['placed', 'packed', 'out_for_delivery'].includes(o.status)); localStorage.setItem(ORD_CACHE, JSON.stringify({ at: Date.now(), orders: slice })); } catch (e) {}
+  try { const td = today(); const slice = (orders || []).filter(o => GBDB.istDate(new Date(o.created_at)) === td || ['placed', 'confirmed', 'packed', 'out_for_delivery'].includes(o.status)); localStorage.setItem(ORD_CACHE, JSON.stringify({ at: Date.now(), orders: slice })); } catch (e) {}
 };
 GB.readCachedOrders = function () { try { const c = JSON.parse(localStorage.getItem(ORD_CACHE) || 'null'); return c && Array.isArray(c.orders) ? c : null; } catch (e) { return null; } };
 function startLiveOrders() {
@@ -492,8 +492,10 @@ function startLiveOrders() {
       if (known && placed.some(n => !known.has(n))) {
         if (localStorage.getItem('gb_ord_sound') === '1' && GB.beepLive) GB.beepLive();
         toast('🔔 New online order!'); document.title = '🔔 New order · Ganesh Bhandar';
+        if (navigator.vibrate) try { navigator.vibrate([200, 100, 200]); } catch (e) {}
       }
       known = new Set(placed);
+      GB.updateOrderBadge && GB.updateOrderBadge(orders);
       dispatchEvent(new CustomEvent('gb-orders-live', { detail: { orders } }));
     } catch (e) {}
   };
@@ -502,6 +504,14 @@ function startLiveOrders() {
     onChange();
   } catch (e) {}
 }
+GB.updateOrderBadge = function (orders) {
+  const n = (orders || []).filter(o => o.status === 'placed' || o.status === 'confirmed').length;
+  const a = document.querySelector('#nav a[data-id="orders"]');
+  if (!a) return;
+  let b = a.querySelector('.obadge');
+  if (!b) { b = document.createElement('span'); b.className = 'obadge'; a.append(b); }
+  b.textContent = n ? String(n) : '';
+};
 GB.beepLive = function () { try { const Ctx = window.AudioContext || window.webkitAudioContext; GB._ac = GB._ac || new Ctx(); const t = GB._ac.currentTime; [0, 0.25, 0.5].forEach((d, i) => { const o = GB._ac.createOscillator(), g = GB._ac.createGain(); o.frequency.value = [880, 1175, 1568][i]; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.4, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22); o.connect(g).connect(GB._ac.destination); o.start(t + d); o.stop(t + d + 0.25); }); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} };
 
 // ---------------- Keyboard shortcuts (PC) ----------------

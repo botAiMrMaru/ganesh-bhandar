@@ -1,5 +1,5 @@
 /* Ganesh Bhandar Back Office service worker: caches the back-office shell. Never caches Supabase or API calls. */
-const V = 'ganesh-bhandar-admin-v2';
+const V = 'ganesh-bhandar-admin-v3';
 const SHELL = [
   './',
   'index.html',

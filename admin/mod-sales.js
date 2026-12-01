@@ -16,7 +16,7 @@ reg({ id: 'dash', title: 'Dashboard', group: 'Overview', perm: null, icon: '🏠
   const soon = batches.filter(b => b.expiry && Number(b.qty) > 0 && b.expiry <= GBDB.istDate(new Date(Date.now() + 30 * 864e5)));
   const dues = {}; ledger.forEach(l => dues[l.customer_id] = (dues[l.customer_id] || 0) + Number(l.amount));
   const dueTotal = Object.values(dues).filter(x => x > 0).reduce((a, b) => a + b, 0);
-  const pending = orders.filter(o => ['placed', 'packed', 'out_for_delivery'].includes(o.status));
+  const pending = orders.filter(o => OPEN.includes(o.status));
   const byDay = {}; for (let i = 13; i >= 0; i--) byDay[daysAgo(i)] = 0; live.forEach(i => { const d = GBDB.istDate(new Date(i.at)); if (d in byDay) byDay[d] += Number(i.total); });
   const mx = Math.max(1, ...Object.values(byDay));
   function daySummary() {
@@ -34,7 +34,7 @@ reg({ id: 'dash', title: 'Dashboard', group: 'Overview', perm: null, icon: '🏠
   v.append(
     S.db.mode === 'local' ? h('div', { class: 'banner' }, h('b', null, 'Local mode: '), 'data is saved only in this browser on this device. Connect the shop’s own Supabase project (see SETUP.md) for staff logins, online orders and safe cloud storage. Download a backup from “Backup & export” regularly.') : null,
     h('div', { class: 'cards' }, kpi('Today’s sales', rs(sum(tSales)), `${tSales.length} bills`, 'good'), kpi('Last 30 days', rs(sum(live)), `${live.length} bills`), kpi('Profit (30d est.)', rs(profit), 'sales − cost − expenses', profit >= 0 ? 'good' : 'bad'),
-      kpi('Udhaar due', rs(dueTotal), `${Object.values(dues).filter(x => x > 0).length} customers`, dueTotal ? 'warn' : ''), kpi('Online orders open', pending.length, 'placed / packed / on the way', pending.length ? 'warn' : ''),
+      kpi('Udhaar due', rs(dueTotal), `${Object.values(dues).filter(x => x > 0).length} customers`, dueTotal ? 'warn' : ''), kpi('Online orders open', pending.length, 'new / confirmed / packed / on the way', pending.length ? 'warn' : ''),
       kpi('Low stock', low.length, 'at or below reorder level', low.length ? 'bad' : ''), kpi('Expiring ≤30 days', soon.length, 'batches', soon.length ? 'warn' : '')),
     panel('Sales, last 14 days', h('div', { class: 'bars', role: 'img', 'aria-label': 'Sales bar chart' }, Object.entries(byDay).map(([d, x]) => { const b = h('div', { title: `${fd(d)}: ${rs(x)}` }, h('span', null, d.slice(8))); b.style.height = (x / mx * 100) + '%'; return b; })), h('div', { style: null, class: 'sm mut' }, ' ')),
     daySummary(),
@@ -60,8 +60,9 @@ GB.buySuggest = async (items, inv, orders) => {
 };
 
 // ---------------- Online orders: live board (kanban) + riders + sound alerts ----------------
-const OST = { placed: ['Placed', 'warn'], packed: ['Packed', 'info'], out_for_delivery: ['Out for delivery', 'info'], delivered: ['Delivered', 'ok'], cancelled: ['Cancelled', 'bad'] };
-const NEXT = { placed: 'packed', packed: 'out_for_delivery', out_for_delivery: 'delivered' };
+const OST = { placed: ['New', 'warn'], confirmed: ['Confirmed', 'info'], packed: ['Packed', 'info'], out_for_delivery: ['Out for delivery', 'info'], delivered: ['Delivered', 'ok'], cancelled: ['Cancelled', 'bad'] };
+const NEXT = { placed: 'confirmed', confirmed: 'packed', packed: 'out_for_delivery', out_for_delivery: 'delivered' };
+const OPEN = ['placed', 'confirmed', 'packed', 'out_for_delivery'];
 let audioCtx = null;
 function beep() {
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const t = audioCtx.currentTime;
@@ -83,7 +84,7 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
     seen = new Set(placed);
     v.textContent = '';
     if (fromCache) v.append(h('div', { class: 'banner warn' }, 'You appear to be offline. Showing the last saved orders from this device. New orders will appear when the connection is back.'));
-    if (S.db.mode === 'local') v.append(h('div', { class: 'banner info' }, 'Online orders from customer accounts arrive here once the cloud backend is connected. Until then, guest orders come to the shop WhatsApp.'));
+    if (S.db.mode === 'local') v.append(h('div', { class: 'banner info' }, 'Connect the shop’s cloud backend to see every online order here, including guest (no-account) orders. WhatsApp is only a backup.'));
     const td = today(), todayDone = o => GBDB.istDate(new Date(o.updated_at || o.created_at)) === td;
     v.append(h('div', { class: 'tools' },
       h('div', { class: 'seg', role: 'group' }, [['board', 'Board'], ['riders', 'Riders'], ['table', 'Table']].map(([k, l]) => h('button', { type: 'button', class: 'btn sm ' + (mode === k ? '' : 'ghost'), 'aria-pressed': mode === k, onclick: () => { mode = k; localStorage.setItem('gb_ord_view', k); draw(); } }, l))),
@@ -91,17 +92,17 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
       h('span', { class: 'sm mut' }, 'Live updates on, with a 15-second backup refresh')));
     const act = o => h('div', { class: 'row' },
       NEXT[o.status] ? h('button', { class: 'btn sm', type: 'button', onclick: async e => { e.stopPropagation(); try { await S.db.rpc('set_order_status', { p_order_no: o.order_no, p_status: NEXT[o.status] }); toast('Status updated'); } catch (x) { toast(x.message); } draw(); } }, '→ ' + OST[NEXT[o.status]][0]) : null,
-      ['packed', 'out_for_delivery', 'placed'].includes(o.status) ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); assign(o); } }, o.rider ? '🛵 ' + o.rider : 'Assign rider') : null,
+      OPEN.includes(o.status) ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); assign(o); } }, o.rider ? '🛵 ' + o.rider : 'Assign rider') : null,
       o.status === 'delivered' && can('pos') ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); toBill(o); } }, 'Make bill') : null, o.payment !== 'cod' && !o.payment_verified ? h('button', { class: 'btn sm o', type: 'button', onclick: e => { e.stopPropagation(); verifyPay(o); } }, o.payment_ref ? 'Verify UPI' : 'Mark UPI paid') : null);
     if (mode === 'board') {
-      const cols = [['placed', 'New'], ['packed', 'Packed'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered today']];
+      const cols = [['placed', 'New'], ['confirmed', 'Confirmed'], ['packed', 'Packed'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered today']];
       v.append(h('div', { class: 'kanban' }, cols.map(([st, label]) => { const list = orders.filter(o => o.status === st && (st !== 'delivered' || todayDone(o)));
         return h('section', { class: 'kcol k-' + st }, h('h3', null, `${label} · ${list.length}`), list.length ? list.map(o => h('article', { class: 'kcard', tabindex: 0, onclick: () => showOrder(o), onkeydown: e => { if (e.key === 'Enter') showOrder(o); } },
           h('div', { class: 'row sb' }, h('b', null, o.order_no), h('span', { class: 'sm mut' }, fdt(o.created_at).split(', ').pop())),
-          h('div', null, `${o.name} · ${(o.address || {}).area || ''}`), h('div', { class: 'sm mut' }, `${(o.items || []).length} items · ${o.payment === 'cod' ? 'COD' : 'UPI on delivery'} · ${o.slot || ''}${o.sub_id ? ' · monthly ration' : ''}`),
+          h('div', null, `${o.name} · ${(o.address || {}).area || ''}`, o.user_id ? null : h('span', { class: 'pill' }, ' Guest')), h('div', { class: 'sm mut' }, `${(o.items || []).length} items · ${o.payment === 'cod' ? 'COD' : 'UPI on delivery'} · ${o.slot || ''}${o.sub_id ? ' · monthly ration' : ''}`),
           h('div', { class: 'row sb' }, h('b', null, rs(o.total)), payMark(o), o.notes ? h('span', { class: 'pill warn' }, 'note') : null), act(o))) : h('p', { class: 'sm mut' }, '—')); })));
     } else if (mode === 'riders') {
-      const open = orders.filter(o => ['packed', 'out_for_delivery'].includes(o.status));
+      const open = orders.filter(o => ['confirmed', 'packed', 'out_for_delivery'].includes(o.status));
       const names = Array.from(new Set(riders.map(r => r.name).concat(open.map(o => o.rider).filter(Boolean))));
       v.append(h('div', { class: 'cards' }, names.map(n => { const mine = open.filter(o => o.rider === n), cash = mine.filter(o => o.payment === 'cod').reduce((s, o) => s + Number(o.total), 0);
         return GB.kpi('🛵 ' + n, `${mine.length} orders`, `cash to collect ${rs(cash)}`, mine.length ? 'warn' : ''); }), GB.kpi('Not assigned', open.filter(o => !o.rider).length, 'packed / on the way', open.some(o => !o.rider) ? 'bad' : '')),
@@ -136,7 +137,7 @@ reg({ id: 'orders', title: 'Online orders', group: 'Sales', perm: 'orders', icon
   }
   async function showOrder(o) {
     const a = o.address || {};
-    await dialog('Order ' + o.order_no, [h('p', null, `${o.name} · `, h('a', { href: 'tel:+91' + o.phone }, o.phone)), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
+    await dialog('Order ' + o.order_no + (o.user_id ? '' : ' · Guest'), [h('p', null, `${o.name} · `, h('a', { href: 'tel:+91' + o.phone }, o.phone), o.user_id ? null : h('span', { class: 'pill' }, ' Guest')), h('p', { class: 'mut' }, `${a.line1 || ''}${a.landmark ? ', ' + a.landmark : ''}, ${a.area || ''} ${a.pincode || ''}`), o.notes ? h('p', { class: 'banner' }, 'Note: ' + o.notes) : null,
       o.rider ? h('p', null, '🛵 ' + o.rider) : null, o.kit_discount > 0 ? h('p', { class: 'green' }, 'Kit discount ' + rs(o.kit_discount)) : null, o.rating ? h('p', null, h('b', null, 'Customer rating: ' + '★'.repeat(o.rating) + '☆'.repeat(5 - o.rating)), o.feedback ? ' “' + o.feedback + '”' : '') : null, payMark(o), o.payment_ref ? h('p', null, 'UTR / UPI ref: ', h('b', null, o.payment_ref)) : (o.payment !== 'cod' ? h('p', { class: 'mut' }, 'No UTR entered yet.') : null),
       table([{ k: 'name', label: 'Item' }, { k: 'size', label: 'Size' }, { k: 'qty', label: 'Qty', num: true }, { k: 'price', label: 'Rate', num: true, money: true }], o.items || [], { name: 'order-' + o.order_no }),
       h('p', { class: 'b' }, `Items ${rs(o.item_total)} + delivery ${rs(o.delivery_fee)} − discount ${rs(o.discount)}${o.points_used ? ` (incl. ${o.points_used} Ganesh Bhandar Points)` : ''} = ${rs(o.total)}`),

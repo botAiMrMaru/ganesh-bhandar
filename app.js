@@ -47,13 +47,15 @@ const T = {
     apply: 'Apply', couponPh: 'Coupon code', proceed: 'Proceed to checkout', fbt: 'Frequently bought together', youMayLike: 'You may also like',
     checkout: 'Checkout', name: 'Full name', phone: 'Mobile number', addr: 'House / street / area', landmark: 'Landmark (optional)', area: 'Area', pin: 'PIN code', notes: 'Note for the shop (optional)',
     pay: 'Payment', cod: 'Cash on Delivery', codD: 'Pay cash when your order arrives', upi: 'UPI', upiD: 'Scan the QR or pay in your UPI app (GPay, PhonePe, Paytm). You can also pay when the order arrives.', payTo: 'Pay to', payApp: 'Pay via UPI app', utr: 'After paying, enter the UTR / UPI reference no.', utrH: 'Leave this blank if you will pay at the door. We will mark it verified once we see the payment.', bankTransfer: 'Bank transfer', acNo: 'A/c no.', bankName: 'Bank',
-    online: 'Pay online (coming soon)', onlineD: 'Online payment is not switched on. We never ask for card details here.', place: 'Place order', placeWa: 'Place order on WhatsApp',
-    saveAddr: 'Save this address on this phone', guestNote: 'Ordering as a guest: your order goes to the shop on WhatsApp. Sign in for order history and live status.',
+    online: 'Pay online (coming soon)', onlineD: 'Online payment is not switched on. We never ask for card details here.', place: 'Place order', placeWa: 'Place order',
+    saveAddr: 'Save this address on this phone', guestNote: 'No account needed. Your order goes straight to the shop. Track it with your order number and mobile. WhatsApp is optional.',
     track: 'Track order', orderPlaced: 'Order placed', confirmed: 'Confirmed by shop', packed: 'Packed', ofd: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled',
-    liveStatus: 'Live status from the shop', estStatus: 'Estimated status. The shop confirms on WhatsApp.', reorder: 'Reorder', noOrders: 'No orders yet', noOrdersD: 'Your orders and one-tap reorder will show here.',
+    liveStatus: 'Live status from the shop', estStatus: 'This order is still on this phone and has not reached the shop yet. Enter your details below so we can send it.',
+    findOrder: 'Find an order', findOrderD: 'Enter the order number and the mobile used at checkout.', findOrderGo: 'Show status', pendingSend: 'Send this order to the shop', pendingNote: 'An order on this phone has not reached the shop yet. Add your name, mobile and address so we can send it now.',
+    reorder: 'Reorder', noOrders: 'No orders yet', noOrdersD: 'Your orders and one-tap reorder will show here.',
     signIn: 'Sign in', register: 'Create free account', email: 'Email', password: 'Password (min 8 characters)', signOut: 'Sign out', myAddr: 'Saved addresses', addAddr: 'Add address',
     accNote: 'Free account with email + mobile. Saves addresses, order history and reorder. Your data is only used to deliver your orders.',
-    noBackend: 'Accounts are being set up. You can still order as a guest on WhatsApp.', rateIt: 'Rate items', b2bT: 'B2B wholesale & institutional supply',
+    noBackend: 'Accounts are being set up. You can still place an order as a guest.', rateIt: 'Rate items', b2bT: 'B2B wholesale & institutional supply',
     b2bP: 'Bulk oils, ghee tins, dals, atta/besan, pure spices and dry fruits for caterers, restaurants, hostels, schools and trusts, with an itemized Bill of Supply quotation within 24 hours.',
     org: 'Business / organisation name', buyer: 'Buyer category', req: 'Requirement summary', sendB2b: 'Send B2B inquiry on WhatsApp', copy: 'Copy text', close: 'Close',
     waTitle: 'Send your order on WhatsApp', sortF: 'Featured', sortLH: 'Price: low to high', sortHL: 'Price: high to low', sortD: 'Biggest discount', results: 'results for', noResults: 'No items match. Add it as a note at checkout or WhatsApp us.',
@@ -74,13 +76,15 @@ const T = {
     apply: 'लगाएँ', couponPh: 'कूपन कोड', proceed: 'चेकआउट करें', fbt: 'अक्सर साथ में खरीदे जाते हैं', youMayLike: 'आपको यह भी पसंद आ सकता है',
     checkout: 'चेकआउट', name: 'पूरा नाम', phone: 'मोबाइल नंबर', addr: 'मकान / गली / इलाका', landmark: 'लैंडमार्क (वैकल्पिक)', area: 'इलाका', pin: 'पिन कोड', notes: 'दुकान के लिए नोट (वैकल्पिक)',
     pay: 'भुगतान', cod: 'कैश ऑन डिलीवरी', codD: 'ऑर्डर आने पर नकद दें', upi: 'UPI', upiD: 'QR स्कैन करें या UPI ऐप से पे करें (GPay, PhonePe, Paytm)। ऑर्डर आने पर भी पे कर सकते हैं।', payTo: 'भुगतान', payApp: 'UPI ऐप से पे करें', utr: 'पे करने के बाद UTR / UPI रेफरेंस नंबर लिखें', utrH: 'अगर आप दरवाज़े पर पे करेंगे तो खाली छोड़ दें। पेमेंट दिखते ही हम इसे वेरिफ़ाई कर देंगे।', bankTransfer: 'बैंक ट्रांसफर', acNo: 'खाता संख्या', bankName: 'बैंक',
-    online: 'ऑनलाइन भुगतान (जल्द)', onlineD: 'ऑनलाइन भुगतान अभी चालू नहीं है। हम यहाँ कार्ड की जानकारी कभी नहीं माँगते।', place: 'ऑर्डर करें', placeWa: 'व्हाट्सऐप पर ऑर्डर करें',
-    saveAddr: 'यह पता इसी फ़ोन पर सेव करें', guestNote: 'गेस्ट ऑर्डर: आपका ऑर्डर व्हाट्सऐप पर दुकान को जाएगा। ऑर्डर हिस्ट्री और लाइव स्टेटस के लिए साइन इन करें।',
+    online: 'ऑनलाइन भुगतान (जल्द)', onlineD: 'ऑनलाइन भुगतान अभी चालू नहीं है। हम यहाँ कार्ड की जानकारी कभी नहीं माँगते।', place: 'ऑर्डर करें', placeWa: 'ऑर्डर करें',
+    saveAddr: 'यह पता इसी फ़ोन पर सेव करें', guestNote: 'खाता ज़रूरी नहीं। आपका ऑर्डर सीधे दुकान तक जाएगा। ऑर्डर नंबर और मोबाइल से ट्रैक करें। व्हाट्सऐप वैकल्पिक है।',
     track: 'ऑर्डर ट्रैक करें', orderPlaced: 'ऑर्डर हो गया', confirmed: 'दुकान ने पक्का किया', packed: 'पैक हो गया', ofd: 'डिलीवरी के लिए निकला', delivered: 'डिलीवर हो गया', cancelled: 'रद्द',
-    liveStatus: 'दुकान से लाइव स्टेटस', estStatus: 'अनुमानित स्टेटस। दुकान व्हाट्सऐप पर पक्का करेगी।', reorder: 'फिर से ऑर्डर', noOrders: 'अभी कोई ऑर्डर नहीं', noOrdersD: 'आपके ऑर्डर और वन-टैप रीऑर्डर यहाँ दिखेंगे।',
+    liveStatus: 'दुकान से लाइव स्टेटस', estStatus: 'यह ऑर्डर अभी इस फ़ोन पर है, दुकान तक नहीं गया। नीचे नाम, मोबाइल और पता भरें ताकि हम इसे भेज सकें।',
+    findOrder: 'ऑर्डर खोजें', findOrderD: 'ऑर्डर नंबर और चेकआउट पर इस्तेमाल किया मोबाइल लिखें।', findOrderGo: 'स्टेटस देखें', pendingSend: 'यह ऑर्डर दुकान को भेजें', pendingNote: 'इस फ़ोन पर एक ऑर्डर दुकान तक नहीं पहुँचा है। नाम, मोबाइल और पता लिखें ताकि हम अभी भेज सकें।',
+    reorder: 'फिर से ऑर्डर', noOrders: 'अभी कोई ऑर्डर नहीं', noOrdersD: 'आपके ऑर्डर और वन-टैप रीऑर्डर यहाँ दिखेंगे।',
     signIn: 'साइन इन', register: 'फ्री खाता बनाएँ', email: 'ईमेल', password: 'पासवर्ड (कम से कम 8 अक्षर)', signOut: 'साइन आउट', myAddr: 'सेव किए पते', addAddr: 'पता जोड़ें',
     accNote: 'ईमेल + मोबाइल से फ्री खाता। पते, ऑर्डर हिस्ट्री और रीऑर्डर सेव होते हैं। आपकी जानकारी सिर्फ़ डिलीवरी के लिए है।',
-    noBackend: 'खाते की सुविधा तैयार हो रही है। आप अभी भी व्हाट्सऐप पर गेस्ट ऑर्डर कर सकते हैं।', rateIt: 'रेटिंग दें', b2bT: 'B2B थोक और संस्थागत सप्लाई',
+    noBackend: 'खाते की सुविधा तैयार हो रही है। आप बिना खाते के भी ऑर्डर कर सकते हैं।', rateIt: 'रेटिंग दें', b2bT: 'B2B थोक और संस्थागत सप्लाई',
     b2bP: 'कैटरर्स, रेस्टोरेंट, हॉस्टल, स्कूल और ट्रस्ट के लिए थोक तेल, घी टिन, दालें, आटा/बेसन, शुद्ध मसाले और ड्राई फ्रूट्स, 24 घंटे में आइटमवार बिल ऑफ़ सप्लाई कोटेशन के साथ।',
     org: 'व्यवसाय / संस्था का नाम', buyer: 'खरीदार श्रेणी', req: 'ज़रूरत का विवरण', sendB2b: 'व्हाट्सऐप पर B2B पूछताछ भेजें', copy: 'टेक्स्ट कॉपी करें', close: 'बंद करें',
     waTitle: 'व्हाट्सऐप पर ऑर्डर भेजें', sortF: 'खास', sortLH: 'दाम: कम से ज़्यादा', sortHL: 'दाम: ज़्यादा से कम', sortD: 'सबसे ज़्यादा छूट', results: 'नतीजे', noResults: 'कुछ नहीं मिला। चेकआउट पर नोट लिखें या व्हाट्सऐप करें।',
@@ -149,6 +153,7 @@ async function init() {
   if (window.GBX && GBX.loadData) { try { await GBX.loadData(); } catch (e) { console.warn('extras data', e); } }
   saveCart(); applyLang(); route(); setInterval(updateHours, 60000);
   if (window.GBX) GBX.afterInit();
+  if (sb) syncPendingOrders();
 }
 
 // ---------- shop hours ----------
@@ -339,7 +344,7 @@ $('#searchForm').addEventListener('submit', e => { e.preventDefault(); submitSea
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 window.addEventListener('hashchange', route);
 function setNav(k) { $$('nav.dock a').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === k) || (a.dataset.nav === k && a.setAttribute('aria-current', 'page'))); $$('nav.dock a').forEach(a => { if (a.dataset.nav === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
-function view(...kids) { const v = $('#view'); v.textContent = ''; v.append(...kids.flat(9).filter(x => x != null && x !== false)); window.scrollTo(0, 0); renderCartBar(); }
+function view(...kids) { const v = $('#view'); v.textContent = ''; v.append(...[pendingSyncEl(), ...kids].flat(9).filter(x => x != null && x !== false)); window.scrollTo(0, 0); renderCartBar(); }
 function route() {
   if (!SHOP) return;
   const hsh = location.hash || '#/', parts = hsh.slice(2).split('/');
@@ -608,15 +613,15 @@ async function renderCheckout() {
       !user ? h('label', { class: 'small', style: null }, h('input', { type: 'checkbox', id: 'c-save', checked: !!a.name }), ' ' + t('saveAddr')) : null),
     h('div', { class: 'panel small' }, '🕒 ' + t('slotT') + ': ', h('b', null, slotLabel()), ' · ', h('a', { href: '#/cart' }, lang === 'hi' ? 'बदलें' : 'Change')),
     pay, user && window.GBX ? GBX.pointsBox(tt) : null, h('div', { id: 'billWrap' }, billEl(tt)),
-    !user ? h('p', { class: 'note' }, t('guestNote'), ' ', sb ? h('a', { href: '#/account' }, t('signIn')) : null) : null,
-    h('button', { class: 'btn g full', type: 'submit', id: 'placeBtn' }, (user ? t('place') : t('placeWa')) + ' · ' + rs(tt.total)),
+    !user ? h('p', { class: 'note' }, t('guestNote'), ' ', sb ? h('a', { href: '#/account' }, t('signIn') + (lang === 'hi' ? ' (वैकल्पिक)' : ' (optional)')) : null) : null,
+    h('button', { class: 'btn g full', type: 'submit', id: 'placeBtn' }, t('place') + ' · ' + rs(tt.total)),
     h('p', { class: 'small muted', style: null }, 'By placing the order you agree to our ', h('a', { href: 'terms.html' }, 'terms'), ' and ', h('a', { href: 'refund.html' }, 'refund policy'), '. We never ask for card details.'));
   view(h('h1', { class: 'sec', style: null }, t('checkout')), form);
 }
 function refreshBill() {
   const w = $('#billWrap'); if (!w) return;
   const tt = totals(); w.textContent = ''; w.append(billEl(tt));
-  const b = $('#placeBtn'); if (b && !b.disabled) b.textContent = (user ? t('place') : t('placeWa')) + ' · ' + rs(tt.total);
+  const b = $('#placeBtn'); if (b && !b.disabled) b.textContent = t('place') + ' · ' + rs(tt.total);
   const u = $('#upiAppBtn'); if (u) u.href = upiLink(tt.total);
 }
 function upiLink(amt) {
@@ -655,6 +660,134 @@ async function loadBank(el) {
 }
 function payOpt(v, l, d, checked) { return h('label', { class: 'pay' }, h('input', { type: 'radio', name: 'pay', value: v, checked: !!checked }), h('span', null, h('b', null, l), h('span', null, d))); }
 function err(id, msg) { const e = $('#' + id + '-err'); if (e) e.textContent = msg || ''; const i = $('#' + id); if (i) i.setAttribute('aria-invalid', msg ? 'true' : 'false'); return !msg; }
+
+function normPhone(v) { let ph = String(v || '').replace(/\D/g, ''); if (ph.length === 12 && ph.startsWith('91')) ph = ph.slice(2); return ph; }
+function pendingList() { return store.get('orders', []).filter(o => o && o.no && !o.live); }
+function contactFor(o) {
+  const a = store.get('addr', {}) || {}, ad = o.address || {};
+  return {
+    name: o.name || a.name || '',
+    phone: normPhone(o.phone || a.phone || store.get('lastPhone', '')),
+    line1: ad.line1 || a.line1 || '',
+    landmark: ad.landmark || a.landmark || '',
+    pin: String(ad.pincode || ad.pin || a.pin || '').replace(/\D/g, ''),
+    area: ad.area || a.area || store.get('area') || '',
+    notes: o.notes || '',
+    payment: o.payment || 'cod',
+    payment_ref: o.payment_ref || '',
+    slot: o.slot || 'Express',
+    coupon: o.coupon || ''
+  };
+}
+function contactReady(c) { return (c.name || '').length >= 2 && PHONE.test(c.phone) && (c.line1 || '').length >= 5 && PIN.test(c.pin); }
+function saveLocalOrder(order) {
+  const orders = store.get('orders', []);
+  const i = orders.findIndex(x => x.no === order.no || (order.prevNo && x.no === order.prevNo));
+  if (i >= 0) orders[i] = Object.assign({}, orders[i], order);
+  else orders.unshift(order);
+  store.set('orders', orders.slice(0, 30));
+}
+async function rpcPlace(items, c, clientNo) {
+  const { data, error } = await sb.rpc('place_order', {
+    p_items: items, p_coupon: c.coupon || '', p_slot: c.slot || 'Express', p_payment: c.payment || 'cod',
+    p_name: c.name, p_phone: c.phone, p_address: { line1: c.line1, landmark: c.landmark, pincode: c.pin, area: c.area },
+    p_notes: c.notes || '', p_points: 0, p_payment_ref: c.payment_ref || '', p_kits: [], p_client_order_no: clientNo || ''
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+async function syncOnePending(o, c) {
+  const items = (o.items || []).map(i => ({ id: i.id, qty: i.qty })).filter(i => i.id && i.qty > 0);
+  if (!items.length || !sb) return null;
+  const data = await rpcPlace(items, c, o.no);
+  const next = {
+    no: data.order_no, at: data.created_at || o.at,
+    items: (data.items || o.items).map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })),
+    total: Number(data.total), live: true, payment: data.payment || c.payment, slot: data.slot || c.slot,
+    name: data.name || c.name, phone: data.phone || c.phone, address: data.address || { line1: c.line1, landmark: c.landmark, pincode: c.pin, area: c.area },
+    notes: data.notes || c.notes, coupon: data.coupon || c.coupon, prevNo: o.no !== data.order_no ? o.no : undefined
+  };
+  saveLocalOrder(next);
+  if (next.phone) store.set('lastPhone', next.phone);
+  return next;
+}
+async function syncPendingOrders() {
+  if (!sb || syncPendingOrders.busy) return;
+  const list = pendingList();
+  if (!list.length) return;
+  syncPendingOrders.busy = true;
+  let sent = 0;
+  try {
+    for (const o of list) {
+      const c = contactFor(o);
+      if (!contactReady(c)) continue;
+      try { await syncOnePending(o, c); sent++; } catch (e) { console.warn('sync pending', o.no, e.message); }
+    }
+  } finally { syncPendingOrders.busy = false; }
+  if (sent) { toast(lang === 'hi' ? (sent + ' ऑर्डर दुकान तक भेज दिया गया।') : (sent + (sent === 1 ? ' order sent to the shop.' : ' orders sent to the shop.'))); if (location.hash.startsWith('#/')) route(); }
+}
+function pendingSyncEl() {
+  const o = pendingList()[0];
+  if (!o) return null;
+  const c = contactFor(o);
+  if (contactReady(c) && syncPendingOrders.busy) return h('div', { class: 'note' }, lang === 'hi' ? 'ऑर्डर दुकान तक भेजा जा रहा है…' : 'Sending your order to the shop…');
+  if (contactReady(c)) return h('div', { class: 'note' }, lang === 'hi' ? `ऑर्डर ${o.no} अभी दुकान तक नहीं गया। कनेक्शन आने पर हम फिर कोशिश करेंगे।` : `Order ${o.no} is still on this phone. We will send it to the shop when we can.`);
+  return h('form', { class: 'panel', style: 'border:2px solid #b45309', novalidate: true, onsubmit: e => { e.preventDefault(); sendPendingFromForm(o); } },
+    h('h2', null, t('pendingSend')),
+    h('p', { class: 'small' }, t('pendingNote') + ' · ' + o.no + ' · ' + rs(o.total)),
+    field('pnd-name', t('name'), { maxlength: 60, required: true, value: c.name }),
+    field('pnd-phone', t('phone'), { type: 'tel', inputmode: 'numeric', maxlength: 10, required: true, value: c.phone }),
+    field('pnd-addr', t('addr'), { maxlength: 160, required: true, value: c.line1 }),
+    h('div', { class: 'row' }, field('pnd-lm', t('landmark'), { maxlength: 80, value: c.landmark }), field('pnd-pin', t('pin'), { inputmode: 'numeric', maxlength: 6, required: true, value: c.pin || SHOP.pincode })),
+    h('label', { class: 'f', for: 'pnd-area' }, t('area')),
+    h('select', { id: 'pnd-area', class: 'inp' }, (SHOP.delivery_areas || []).map(x => h('option', { selected: c.area === x.name }, x.name))),
+    h('button', { class: 'btn g full', type: 'submit', id: 'pndBtn' }, t('pendingSend')));
+}
+async function sendPendingFromForm(o) {
+  const c = {
+    name: clean($('#pnd-name').value, 60), phone: normPhone($('#pnd-phone').value), line1: clean($('#pnd-addr').value, 160),
+    landmark: clean($('#pnd-lm').value, 80), pin: $('#pnd-pin').value.replace(/\D/g, ''), area: clean($('#pnd-area').value, 40),
+    notes: o.notes || '', payment: o.payment || 'cod', payment_ref: o.payment_ref || '', slot: o.slot || 'Express', coupon: o.coupon || ''
+  };
+  if (!contactReady(c)) { toast(lang === 'hi' ? 'कृपया नाम, 10 अंकों का मोबाइल, पता और पिन भरें।' : 'Please enter your name, 10-digit mobile, address and PIN.'); return; }
+  const btn = $('#pndBtn'); if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  try {
+    store.set('addr', { name: c.name, phone: c.phone, line1: c.line1, landmark: c.landmark, pin: c.pin, area: c.area });
+    const next = await syncOnePending(o, c);
+    toast(lang === 'hi' ? 'ऑर्डर दुकान तक पहुँच गया।' : 'Order sent to the shop.');
+    go('#/track/' + encodeURIComponent(next.no));
+  } catch (e) {
+    toast(e.message || 'Could not send. Try WhatsApp or try again.');
+    if (btn) { btn.disabled = false; btn.textContent = t('pendingSend'); }
+  }
+}
+async function fetchTracked(no, phone) {
+  if (!sb || !no || !phone) return null;
+  const { data, error } = await sb.rpc('track_order', { p_order_no: no, p_phone: phone });
+  if (error || !data) return null;
+  return data;
+}
+function findOrderBox() {
+  const known = store.get('lastPhone', '') || (store.get('addr', {}) || {}).phone || '';
+  return h('form', { class: 'panel', novalidate: true, onsubmit: e => { e.preventDefault(); lookupOrder(); } },
+    h('h2', null, t('findOrder')),
+    h('p', { class: 'small muted' }, t('findOrderD')),
+    field('tr-no', lang === 'hi' ? 'ऑर्डर नंबर' : 'Order number', { maxlength: 16, placeholder: 'GB261201-XXXXX', value: '', autocapitalize: 'characters' }),
+    field('tr-ph', t('phone'), { type: 'tel', inputmode: 'numeric', maxlength: 10, value: known }),
+    h('button', { class: 'btn o full', type: 'submit' }, t('findOrderGo')));
+}
+async function lookupOrder() {
+  const no = clean($('#tr-no').value, 16).toUpperCase(), phone = normPhone($('#tr-ph').value);
+  if (!/^GB[0-9]{6}-[A-Z0-9]{5}$/.test(no) || !PHONE.test(phone)) { toast(lang === 'hi' ? 'सही ऑर्डर नंबर और 10 अंकों का मोबाइल लिखें।' : 'Enter a valid order number and 10-digit mobile.'); return; }
+  try {
+    const live = await fetchTracked(no, phone);
+    if (!live) { toast(lang === 'hi' ? 'ऑर्डर नहीं मिला। नंबर और मोबाइल जाँचें।' : 'Order not found. Check the number and mobile.'); return; }
+    store.set('lastPhone', phone);
+    saveLocalOrder({ no: live.order_no, at: live.created_at, items: (live.items || []).map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(live.total), live: true, payment: live.payment, slot: live.slot, name: live.name, phone: live.phone, address: live.address, notes: live.notes, status: live.status });
+    go('#/track/' + encodeURIComponent(live.order_no));
+  } catch (e) { toast(e.message || 'Could not look up this order.'); }
+}
+
 async function placeOrder(form) {
   if (placing) return;
   const last = store.get('lastOrderAt', 0);
@@ -677,16 +810,27 @@ async function placeOrder(form) {
   placing = true; const btn = $('#placeBtn'); btn.disabled = true; btn.textContent = '…';
   const items = Object.entries(cart).filter(([id]) => P.get(id)).map(([id, qty]) => ({ id, qty }));
   let order;
+  const addr = { line1, landmark: lm, pincode: pin, area };
+  const localItems = items.map(i => ({ id: i.id, qty: i.qty, price: P.get(i.id).price, name: P.get(i.id).name }));
   try {
-    if (sb && user) {
-      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: { line1, landmark: lm, pincode: pin, area }, p_notes: notes, p_points: window.GBX ? GBX.pointsToUse() : 0, p_payment_ref: pref, p_kits: window.GBX && GBX.kitIds ? GBX.kitIds(cart) : [] });
+    if (sb) {
+      const { data, error } = await sb.rpc('place_order', { p_items: items, p_coupon: coupon || '', p_slot: sLabel, p_payment: payment, p_name: name, p_phone: phone, p_address: addr, p_notes: notes, p_points: (user && window.GBX) ? GBX.pointsToUse() : 0, p_payment_ref: pref, p_kits: window.GBX && GBX.kitIds ? GBX.kitIds(cart) : [] });
       if (error) throw new Error(error.message);
-      order = { no: data.order_no, at: data.created_at, items: data.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(data.total), live: true, payment, slot: sLabel };
+      order = { no: data.order_no, at: data.created_at, items: data.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(data.total), live: true, payment, slot: sLabel, name, phone, address: data.address || addr, notes, payment_ref: pref, coupon: coupon || '' };
     } else {
       const no = 'GB' + ist().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-      order = { no, at: new Date().toISOString(), items: items.map(i => ({ id: i.id, qty: i.qty, price: P.get(i.id).price, name: P.get(i.id).name })), total: tt.total, live: false, payment, slot: sLabel, payment_ref: pref };
+      order = { no, at: new Date().toISOString(), items: localItems, total: tt.total, live: false, payment, slot: sLabel, payment_ref: pref, name, phone, address: addr, notes, coupon: coupon || '' };
     }
-  } catch (e) { placing = false; btn.disabled = false; btn.textContent = t('place'); toast(e.message || 'Could not place order. Try WhatsApp.'); return; }
+  } catch (e) {
+    placing = false; btn.disabled = false; btn.textContent = t('place');
+    const msgFail = [`🛒 *New order (not yet on the shop system)* · ${SHOP.name}`, '',
+      ...localItems.map((i, n) => `${n + 1}. ${i.name} (${P.get(i.id) ? P.get(i.id).size : ''}) x ${i.qty} = ${rs(i.price * i.qty)}`), '',
+      `*To pay: ${rs(tt.total)}*`, `Name: ${name}`, `Phone: ${phone}`, `Address: ${line1}${lm ? ', ' + lm : ''}, ${area}, ${pin}`].join('\n');
+    toast(e.message || 'Could not place order. You can still send it on WhatsApp.');
+    const send = confirm((e.message || 'Could not reach the shop.') + '\n\nSend this order on WhatsApp instead?');
+    if (send) openWA(msgFail);
+    return;
+  }
   const msg = [`🛒 *New order ${order.no}* · ${SHOP.name}`, '',
     ...order.items.map((i, n) => `${n + 1}. ${i.name} (${P.get(i.id) ? P.get(i.id).size : ''}) x ${i.qty} = ${rs(i.price * i.qty)}`), '',
     `Item total: ${rs(tt.item)}`, `Delivery: ${tt.fee ? rs(tt.fee) : 'FREE'}`, tt.disc ? `Coupon ${coupon}: -${rs(tt.disc)}` : null, `*To pay: ${rs(order.total)}*`,
@@ -695,52 +839,74 @@ async function placeOrder(form) {
   const orders = store.get('orders', []); orders.unshift(order); store.set('orders', orders.slice(0, 30));
   store.set('lastOrderAt', Date.now());
   cart = {}; coupon = ''; store.set('coupon', ''); if (window.GBX && GBX.clearKits) GBX.clearKits(); saveCart(); placing = false;
-  if (!order.live) openWA(msg);
-  else toast('Order placed! The shop can see it now.');
+  store.set('lastPhone', phone);
+  if (!order.live) {
+    toast(lang === 'hi' ? 'ऑर्डर इस फ़ोन पर सेव है। दुकान तक भेजने के लिए व्हाट्सऐप का इस्तेमाल करें।' : 'Saved on this phone. Send it to the shop on WhatsApp, or we will retry when the connection is back.');
+    openWA(msg);
+  } else toast(lang === 'hi' ? 'ऑर्डर लग गया! दुकान अब इसे देख सकती है।' : 'Order placed! The shop can see it now.');
   sessionStorage.setItem('gb_lastmsg', msg);
   go('#/track/' + encodeURIComponent(order.no));
 }
 
 // ---------- tracking ----------
 const STEPS = ['placed', 'confirmed', 'packed', 'out_for_delivery', 'delivered'];
+const STMAP = { placed: 0, confirmed: 1, packed: 2, out_for_delivery: 3, delivered: 4, cancelled: -1 };
 let trackTimer;
 async function renderTrack(no) {
   clearInterval(trackTimer);
-  let o = store.get('orders', []).find(x => x.no === no), live = null;
-  if (sb && user) { const { data } = await sb.from('orders').select('*').eq('order_no', no).maybeSingle(); live = data; }
-  if (!o && !live) return view(h('div', { class: 'empty' }, h('b', null, 'Order not found'), h('a', { href: '#/orders' }, t('orders'))));
+  let o = store.get('orders', []).find(x => x.no === no || x.prevNo === no), live = null;
+  const phone = normPhone((o && o.phone) || store.get('lastPhone', '') || (store.get('addr', {}) || {}).phone || '');
+  if (sb && no) {
+    if (user) {
+      const { data } = await sb.from('orders').select('*').eq('order_no', no).maybeSingle();
+      if (data) live = data;
+    }
+    if (!live && phone) live = await fetchTracked(no, phone);
+  }
+  if (live) {
+    o = {
+      no: live.order_no, at: live.created_at, items: (live.items || []).map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })),
+      total: Number(live.total), live: true, payment: live.payment, slot: live.slot, name: live.name, phone: live.phone,
+      address: live.address, notes: live.notes, status: live.status
+    };
+    saveLocalOrder(o);
+    if (live.phone) store.set('lastPhone', live.phone);
+  }
+  if (!o && !live) {
+    return view(h('div', { class: 'empty' }, h('b', null, 'Order not found'), h('p', { class: 'small muted' }, t('findOrderD')), findOrderBox(), h('a', { href: '#/orders' }, t('orders'))));
+  }
   let cur, times = {};
   if (live) {
-    const map = { placed: 1, packed: 2, out_for_delivery: 3, delivered: 4, cancelled: -1 };
-    cur = map[live.status]; (live.status_log || []).forEach(s => times[s.s] = s.at);
+    cur = STMAP.hasOwnProperty(live.status) ? STMAP[live.status] : 0;
+    (live.status_log || []).forEach(x => times[x.s] = x.at);
   } else {
-    const mins = (Date.now() - new Date(o.at).getTime()) / 60000;
-    cur = mins < 3 ? 0 : mins < 10 ? 1 : mins < 18 ? 2 : mins < 45 ? 3 : 4;
+    cur = 0;
   }
   const labels = { placed: t('orderPlaced'), confirmed: t('confirmed'), packed: t('packed'), out_for_delivery: t('ofd'), delivered: t('delivered') };
   const at = new Date((live && live.created_at) || o.at);
   const eta = new Date(at.getTime() + SHOP.delivery.express_minutes * 60000);
   const items = live ? live.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })) : o.items;
+  const canCancel = live && live.status === 'placed';
   view(
     h('div', { class: 'panel fade-in' },
-      h('div', { class: 'bar' }, h('h1', null, `${t('track')} · ${no}`), cur >= 0 && cur < 4 ? h('span', { class: 'live' }, 'LIVE') : null),
+      h('div', { class: 'bar' }, h('h1', null, `${t('track')} · ${no}`), live && cur >= 0 && cur < 4 ? h('span', { class: 'live' }, 'LIVE') : null),
       h('p', { class: 'small muted' }, live ? t('liveStatus') : t('estStatus')),
       cur === -1 ? h('p', { class: 'note' }, '❌ ' + t('cancelled')) : h('div', null,
         h('div', { class: 'map', 'aria-hidden': 'true' }, mapSvg(cur)),
-        cur < 4 ? h('p', null, h('b', null, (lang === 'hi' ? 'अनुमानित पहुँच: ' : 'Estimated arrival: ') + eta.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST*')) : null,
-        h('ol', { class: 'timeline', style: null }, STEPS.map((s, i) => h('li', { class: i < cur || cur === 4 ? 'done' : i === cur ? 'now' : '' }, h('i'), h('b', null, labels[s]),
-          h('small', null, times[s] ? new Date(times[s]).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST' : i === 0 ? at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST' : ''))))),
+        live && cur >= 0 && cur < 4 ? h('p', null, h('b', null, (lang === 'hi' ? 'अनुमानित पहुँच: ' : 'Estimated arrival: ') + eta.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST*')) : null,
+        h('ol', { class: 'timeline', style: null }, STEPS.map((step, i) => h('li', { class: i < cur || cur === 4 ? 'done' : i === cur ? 'now' : '' }, h('i'), h('b', null, labels[step]),
+          h('small', null, times[step] ? new Date(times[step]).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST' : i === 0 ? at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST' : ''))))),
     ),
     h('div', { class: 'panel' }, h('h2', null, `${items.length} ${t('items')} · ${rs(live ? live.total : o.total)}`), items.map(i => h('div', { class: 'small' }, `${i.name} × ${i.qty}`)),
       live && live.rider && cur > 0 && cur < 4 ? h('p', { class: 'small' }, '🛵 ' + (lang === 'hi' ? 'डिलीवरी: ' : 'Delivery by ') + live.rider) : null,
       h('div', { class: 'row', style: null }, h('button', { class: 'btn o', type: 'button', onclick: () => reorder(items) }, '↻ ' + t('reorder')),
         window.GBX ? GBX.shareStatusBtn(no, cur, labels, STEPS, live ? live.total : o.total) : null,
         h('button', { class: 'btn wa', type: 'button', onclick: () => openWA(sessionStorage.getItem('gb_lastmsg') || `Hi, about my order ${no}`) }, 'WhatsApp'),
-        live && live.status === 'placed' ? h('button', { class: 'btn o', type: 'button', onclick: async () => { const { error } = await sb.rpc('cancel_order', { p_order_no: no }); toast(error ? error.message : 'Order cancelled'); renderTrack(no); } }, t('cancel')) : null)),
+        canCancel ? h('button', { class: 'btn o', type: 'button', onclick: async () => { const { error } = await sb.rpc('cancel_order', { p_order_no: no, p_phone: phone || live.phone || '' }); toast(error ? error.message : (lang === 'hi' ? 'ऑर्डर रद्द हो गया' : 'Order cancelled')); renderTrack(no); } }, t('cancel')) : null)),
     live && live.status === 'delivered' ? (window.GBX && GBX.rateOrder ? GBX.rateOrder(live) : null) : null,
-    live && live.status === 'delivered' ? rateBox(items) : null,
+    live && live.status === 'delivered' && user ? rateBox(items) : null,
     h('p', { class: 'small muted' }, '*Estimate. Delivery times depend on your area and traffic; the shop confirms on WhatsApp.'));
-  if (cur >= 0 && cur < 4) trackTimer = setInterval(() => { if (location.hash.startsWith('#/track/')) renderTrack(no); else clearInterval(trackTimer); }, live ? 20000 : 30000);
+  if (live && cur >= 0 && cur < 4) trackTimer = setInterval(() => { if (location.hash.startsWith('#/track/')) renderTrack(no); else clearInterval(trackTimer); }, 20000);
 }
 function mapSvg(cur) {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
@@ -767,15 +933,22 @@ function reorder(items) { let n = 0; items.forEach(i => { const p = P.get(i.id);
 async function renderOrders() {
   let orders = store.get('orders', []);
   if (sb && user) {
-    const { data } = await sb.from('orders').select('order_no,created_at,items,total,status').order('created_at', { ascending: false }).limit(50);
-    if (data) orders = data.map(o => ({ no: o.order_no, at: o.created_at, items: o.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(o.total), status: o.status, live: true }));
+    const { data } = await sb.from('orders').select('order_no,created_at,items,total,status,phone,name').order('created_at', { ascending: false }).limit(50);
+    if (data) {
+      const live = data.map(o => ({ no: o.order_no, at: o.created_at, items: o.items.map(i => ({ id: i.id, qty: i.qty, price: Number(i.price), name: i.name })), total: Number(o.total), status: o.status, live: true, phone: o.phone, name: o.name }));
+      const extra = orders.filter(o => !live.some(x => x.no === o.no));
+      orders = live.concat(extra);
+    }
   }
-  if (!orders.length) return view(h('div', { class: 'empty' }, h('div', null, '🧾'), h('b', null, t('noOrders')), t('noOrdersD'), h('br'), h('br'), h('a', { class: 'btn g', href: '#/' }, t('startShop'))));
-  view(h('h1', { class: 'sec' }, t('orders')), orders.map(o => h('div', { class: 'panel fade-in' },
+  const body = [];
+  body.push(findOrderBox());
+  if (!orders.length) body.push(h('div', { class: 'empty' }, h('div', null, '🧾'), h('b', null, t('noOrders')), t('noOrdersD'), h('br'), h('br'), h('a', { class: 'btn g', href: '#/' }, t('startShop'))));
+  else body.push(h('h1', { class: 'sec' }, t('orders')), ...orders.map(o => h('div', { class: 'panel fade-in' },
     h('div', { class: 'bar' }, h('b', null, o.no), h('span', { class: 'small muted' }, new Date(o.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) + ' IST')),
     h('div', { class: 'small' }, o.items.map(i => `${i.name} × ${i.qty}`).join(', ')),
-    h('div', { class: 'bar', style: null }, h('b', null, rs(o.total) + (o.status ? ' · ' + o.status.replace(/_/g, ' ') : '')),
+    h('div', { class: 'bar', style: null }, h('b', null, rs(o.total) + (o.status ? ' · ' + o.status.replace(/_/g, ' ') : (o.live ? '' : (lang === 'hi' ? ' · दुकान तक नहीं गया' : ' · not yet at the shop')))),
       h('div', { class: 'row' }, h('a', { class: 'btn o', href: '#/track/' + encodeURIComponent(o.no) }, t('track')), h('button', { class: 'btn g', type: 'button', onclick: () => reorder(o.items) }, '↻ ' + t('reorder')))))));
+  view(...body);
 }
 function renderOffers() { view(h('h1', { class: 'sec' }, t('offersT')), activeFestive() ? h('div', { class: 'festive' }, h('b', null, activeFestive().title), h('p', null, activeFestive().text)) : null, h('div', { class: 'grid', style: null }, SHOP.coupons.map(offerCard)), sec(t('combos'), null, h('div', { class: 'strip' }, (CAT.combos || []).map(comboCard)))); }
 function renderHelp() { view(h('h1', { class: 'sec' }, t('faq')), faqList(), hoursSec(), footerEl()); updateHours(); }
